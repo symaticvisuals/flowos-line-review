@@ -90,11 +90,11 @@
   .foot .grow { color: var(--s600); font-size: 13px; }
   .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; border: 1px solid; border-radius: 4px; padding: 0 7px; line-height: 20px; white-space: nowrap; }
   .t-ok { background: var(--ok); color: var(--ok-fg); border-color: var(--ok-bd); }
-  .t-check { background: var(--info); color: var(--info-fg); border-color: var(--info-bd); }
-  .t-differs { background: var(--warn); color: var(--warn-fg); border-color: var(--warn-bd); }
+  .t-check { background: var(--warn); color: var(--warn-fg); border-color: var(--warn-bd); }
+  .t-differs { background: var(--client); color: var(--client-fg); border-color: var(--client-bd); }
   .t-choose { background: var(--choose); color: var(--choose-fg); border-color: var(--choose-bd); }
   .t-ask { background: var(--ask); color: var(--ask-fg); border-color: var(--ask-bd); }
-  .t-client { background: var(--client); color: var(--client-fg); border-color: var(--client-bd); }
+  .t-client { background: var(--info); color: var(--info-fg); border-color: var(--info-bd); }
   .t-mute { background: var(--s100); color: var(--s600); border-color: var(--s200); }
   .muted { color: var(--s500); } .dim { color: var(--s400); } .okc { color: var(--ok-fg); }
   .quote { border-left: 2px solid var(--s300); padding-left: 10px; color: var(--s600); margin: 8px 0 0; }
@@ -194,7 +194,7 @@
   .ct td { padding: 10px 12px; border-bottom: 1px solid var(--s100); vertical-align: top; }
   .ct tr.grp td { background: var(--s50); font-weight: 600; font-size: 13px; color: var(--s700); padding: 7px 12px; }
   .ct tr.flag td { background: #fffcf6; }
-  .ct tr.flag td:first-child { box-shadow: inset 3px 0 0 var(--kc, var(--warn-fg)); }
+  .ct tr.flag td:first-child { box-shadow: inset 3px 0 0 var(--kc, var(--client-fg)); }
   .ct tr.exp td { background: var(--s50); padding-top: 4px; padding-bottom: 14px; }
   .rowbtn { border: 0; background: none; padding: 0; color: inherit; text-align: left; }
   .rowbtn b { font-weight: 500; }
@@ -212,15 +212,28 @@
   .rowt tr.sub .issue { margin-top: 0; }
   .rowt tr.flag + tr.sub > td { background: #fffcf6; }
   .issue { border: 1px solid var(--s200); }
-  .issue.k-differs { background: var(--warn); border-color: var(--warn-bd); }
-  .issue.k-check { background: var(--info); border-color: var(--info-bd); }
+  .issue.k-differs { background: var(--client); border-color: var(--client-bd); }
+  .issue.k-check { background: var(--warn); border-color: var(--warn-bd); }
   .issue.k-choose { background: var(--choose); border-color: var(--choose-bd); }
   .issue.k-ask { background: var(--ask); border-color: var(--ask-bd); }
-  .issue.k-client { background: var(--client); border-color: var(--client-bd); }
+  .issue.k-client { background: var(--info); border-color: var(--info-bd); }
   .issue .btn { background: #fff; }
   .issue .sizing, .issue .question, .issue .words, .issue .passage, .issue .acc { background: #fff; }
   .why { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 2px; font-size: 13px; color: var(--s600); }
   .why li::before { content: "✓"; color: var(--ok-fg); margin-right: 8px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 16px; border-radius: var(--r); }
+  .btn.sm { min-height: 32px; padding: 0 12px; font-size: 13px; }
+  .btn.ghost { min-height: 32px; padding: 0 10px; }
+  .btn.ghost.sm, .chgbtn { min-height: 28px; padding: 0 8px; }
+  select { appearance: none; -webkit-appearance: none; height: 32px; padding: 0 30px 0 10px; border-radius: var(--r); border: 1px solid var(--s300); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6a65' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center; min-width: 180px; }
+  input[type=text] { height: 32px; padding: 0 10px; }
+  input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; border: 1px solid var(--s400); border-radius: 4px; background: #fff; display: inline-grid; place-items: center; margin: 0; flex: none; cursor: pointer; }
+  input[type=checkbox]:checked { background: var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") no-repeat center; border-color: var(--brand); }
+  .override input { margin-top: 2px; }
+  .ico { width: 16px; height: 16px; flex: none; vertical-align: -3px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+  .ico.open { transform: rotate(90deg); }
+  details > summary { list-style: none; } details > summary::-webkit-details-marker { display: none; }
+  details[open] > summary .ico { transform: rotate(90deg); }
   .modal-bg { position: fixed; inset: 0; background: rgb(33 31 28 / .38); z-index: 50; display: grid; place-items: center; padding: 30px; }
   .modal { background: #fff; border-radius: 10px; width: min(760px, 100%); max-height: 85vh; overflow: auto; box-shadow: 0 24px 60px -12px rgb(0 0 0 / .32); }
   .modal header { padding: 14px 18px; border-bottom: 1px solid var(--s200); display: flex; align-items: center; gap: 10px; }
@@ -281,19 +294,20 @@ const OPTIONS = {
   C: { name: 'C · Customer vs quote', blurb: 'One table: what the customer asked beside what we quote, with problems flagged.', sub: '',
        pitch: '<b>One table comparing what the customer asked with what we quote</b>, in their unit, the unit we sized in, and back. Rows needing a decision are flagged; hide the rest with one switch. Click a row to settle or change it in place.' },
 };
+const CHEV = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const SCHEM = {
   A: '<span class="schem a" aria-hidden="true"><i></i><i class="hot"></i><i></i></span>',
   B: '<span class="schem b" aria-hidden="true"><span class="col"><i class="hot"></i><i></i><i></i><i></i><i></i></span><i></i></span>',
   C: '<span class="schem c" aria-hidden="true"><i></i><i class="hot"></i><i></i><i class="hot"></i><i></i><i></i></span>',
 };
 const KIND = {
-  client: ['t-client', 'Customer change', 'var(--client-fg)'],
-  differs: ['t-differs', 'Differs', 'var(--warn-fg)'],
-  check: ['t-check', 'Check', 'var(--info-fg)'],
+  client: ['t-client', 'Client', 'var(--info-fg)'],
+  differs: ['t-differs', 'Differs', 'var(--client-fg)'],
+  check: ['t-check', 'Check', 'var(--warn-fg)'],
   choose: ['t-choose', 'Choose', 'var(--choose-fg)'],
   ask: ['t-ask', 'Ask', 'var(--ask-fg)'],
 };
-const CHECKS = [['product', '①', 'Product'], ['process', '②', 'Process'], ['code', '③', 'Code']];
+const CHECKS = [['product', '1', 'Product'], ['process', '2', 'Process'], ['code', '3', 'Code']];
 const pad = n => String(n).padStart(3, '0');
 const ABBR = { PTFE: 'PT', 'Hard rubber': 'HR', Neoprene: 'NE', 'SS 316L': 'S6', 'Hastelloy C': 'HC', Titanium: 'TI',
   '24 V DC': 'D24', '230 V AC': 'A230', '1/2" BSP (F) screwed': 'B05F', '1/2" NPT (F) screwed': 'N05F', Custom: 'CUS' };
@@ -520,7 +534,7 @@ const L4 = {
     return { product: 'Metal Tube Rotameter', size: 40, acc, code: `MTR-040-S6-${acc ? 'D24-MA' : 'LOC-00'}` };
   },
   rows: [
-    { check: 'product', k: 'client', label: 'Change from customer', value: 'Indicator 24 V DC, 4–20 mA', origin: 'email of 3 Dec', issue: 'client', quote: 'please change the indicator to 24 V DC' },
+    { check: 'product', k: 'client', label: 'Change from the client', value: 'Indicator 24 V DC, 4–20 mA', origin: 'email of 3 Dec', issue: 'client', quote: 'please change the indicator to 24 V DC' },
     { check: 'product', k: 'product', label: 'Product', value: 'Metal Tube Rotameter', origin: 'confirmed', why: ['Ammonia solution 25%, 6 bar g: fits'] },
     { check: 'product', k: 'size', label: 'Size', value: '40 NB', origin: 'confirmed' },
     { check: 'process', k: 'fluid', label: 'Fluid', cust: 'Ammonia liquor', sized: 'Ammonia solution 25%' },
@@ -748,7 +762,7 @@ function productExtra(c, r, withQuote = true) {
   if (r.k !== 'product') return '';
   let h = withQuote && r.quote ? `<div class="quote">“${r.quote}”</div>` : '';
   if (r.why) h += `<ul class="why">${r.why.map(w => `<li>${w}</li>`).join('')}</ul>`;
-  if (r.considered) h += `<details style="margin-top:4px"><summary class="link" style="display:inline;cursor:pointer">Ruled out (${r.considered.length})</summary><ul style="margin:4px 0 0;padding-left:16px" class="muted">${r.considered.map(([n, w]) => `<li><b>${n}</b>: ${w}</li>`).join('')}</ul></details>`;
+  if (r.considered) h += `<details style="margin-top:4px"><summary class="link" style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;text-decoration:none">${CHEV}Ruled out (${r.considered.length})</summary><ul style="margin:4px 0 0;padding-left:16px" class="muted">${r.considered.map(([n, w]) => `<li><b>${n}</b>: ${w}</li>`).join('')}</ul></details>`;
   return h;
 }
 function sizingBars(c) {
@@ -821,7 +835,7 @@ function wrapSheet(c, inner, extraHead = '') {
 function renderA(c) {
   const chip = (n, label, ch) => {
     const left = checkOpen(c, ch);
-    return `<span class="stepchip"><span class="n">${n}</span>${label} ${left ? `<span class="pill t-differs">${left} open</span>` : '<span class="okc">✓</span>'}</span>`;
+    return `<span class="stepchip"><span class="n">${n}</span>${label} ${left ? `<span class="pill t-check">${left} open</span>` : '<span class="okc">✓</span>'}</span>`;
   };
   const row = r => {
     const k = issueOn(c, r), flag = k && c.a[k] === undefined;
@@ -908,7 +922,7 @@ function renderC(c) {
       const canAsk = flag && c.line.issues[k].actions.some(x => x[0] === 'ask');
       const open = S.cOpen === `${c.line.id}:${r.k}`;
       out.push(`<tr id="row-${r.k}" class="${flag ? 'flag' : ''}" style="${flag ? `--kc:${KIND[c.line.issues[k].kind][2]}` : ''}">
-        <td><button class="rowbtn" data-act="copen" data-k="${r.k}"><b>${r.label}</b> ${open ? '▾' : '▸'}</button></td>
+        <td><button class="rowbtn" data-act="copen" data-k="${r.k}"><span style="display:inline-flex;align-items:center;gap:4px">${CHEV.replace('class="ico"', `class="ico ${open ? 'open' : ''}"`)}<b>${r.label}</b></span></button></td>
         <td>${r.cust || (r.quote ? `“${r.quote}”` : '<span class="dim">not stated</span>')}</td>
         <td>${r.check === 'process' ? rowSized(c, r) || '—' : '<span class="dim">—</span>'}</td>
         <td>${quoted ? `<b>${quoted}</b>` : '<span class="dim">—</span>'}${originHtml(rowOrigin(c, r))}</td>
@@ -919,7 +933,7 @@ function renderC(c) {
   });
   return wrapSheet(c, `<div class="ctools"><label><input type="checkbox" data-act="onlyflag" ${S.onlyFlag ? 'checked' : ''}> Only rows needing a decision</label>
       <span class="muted">${openOf(c).length} open of ${total} rows</span><span class="grow"></span><span class="muted" style="font-size:13px">Item code</span> <span class="chip">${c.d.code}</span></div>
-    <table class="ct"><thead><tr><th style="width:20%">Parameter</th><th>Customer asked</th><th>Sized at</th><th>We quote</th><th style="width:110px">Status</th><th style="width:56px"></th></tr></thead><tbody>${out.join('')}</tbody></table>
+    <table class="ct"><thead><tr><th style="width:20%">Parameter</th><th>Customer asked</th><th>Sized at</th><th>We quote</th><th style="width:110px">Status</th><th style="width:80px"></th></tr></thead><tbody>${out.join('')}</tbody></table>
     ${S.onlyFlag && total > shown ? `<div class="hidden-count">${total - shown} rows hidden: nothing to decide on them. <button class="link" data-act="onlyflag">Show them</button></div>` : ''}`);
 }
 
@@ -953,8 +967,8 @@ function lineTabs() {
     const c = ctx(l), o = openOf(c).length, q = askOf(c).length;
     const st = S.excluded[l.id] ? 'excluded' : S.confirmed[l.id] && !o ? 'Confirmed' : o ? `${o} open${q ? `, ${q} to ask` : ''}` : q ? `${q} to ask` : 'ready to confirm';
     const changed = S.confirmed[l.id] && o;
-    const tone = S.excluded[l.id] ? 't-mute' : changed ? 't-client' : S.confirmed[l.id] && !o ? 't-ok' : o ? 't-differs' : q ? 't-ask' : 't-ok';
-    return `<button class="lt ${S.line === n ? 'on' : ''}" data-act="line" data-v="${n}"><b>${l.no}. ${c.d.product}</b><span class="lt-sub"><span>${l.tag}</span><span class="pill ${tone}">${changed ? 'Customer changed it' : st}</span></span></button>`;
+    const tone = S.excluded[l.id] ? 't-mute' : changed ? 't-client' : S.confirmed[l.id] && !o ? 't-ok' : o ? 't-check' : q ? 't-ask' : 't-ok';
+    return `<button class="lt ${S.line === n ? 'on' : ''}" data-act="line" data-v="${n}"><b>${l.no}. ${c.d.product}</b><span class="lt-sub"><span>${l.tag}</span><span class="pill ${tone}">${changed ? 'Changed by the client' : st}</span></span></button>`;
   }).join('');
 }
 function render() {
