@@ -200,6 +200,27 @@
   .rowbtn b { font-weight: 500; }
   .hidden-count { padding: 10px 22px; color: var(--s500); font-size: 12.5px; border-bottom: 1px solid var(--s100); }
 
+  .orig { display: block; margin: 2px 0 0; }
+  .rowt td.act { width: 84px; text-align: right; padding-right: 0; }
+  .rowt td.lbl .pill { margin-top: 6px; }
+  .rowt tr.colh td { padding: 0 10px 6px; border-top: 0; font-size: 12.5px; color: var(--s500); }
+  .rowt tr.colh td:first-child { padding-left: 0; }
+  .rowt td.fig { width: 22%; }
+  .rowt tr.sub td { border-top: 0; padding-top: 0; }
+  .rowt { table-layout: fixed; }
+  .rowt td.lbl { width: 200px; }
+  .rowt tr.sub .issue { margin-top: 0; }
+  .rowt tr.flag + tr.sub > td { background: #fffcf6; }
+  .issue { border: 1px solid var(--s200); }
+  .issue.k-differs { background: var(--warn); border-color: var(--warn-bd); }
+  .issue.k-check { background: var(--info); border-color: var(--info-bd); }
+  .issue.k-choose { background: var(--choose); border-color: var(--choose-bd); }
+  .issue.k-ask { background: var(--ask); border-color: var(--ask-bd); }
+  .issue.k-client { background: var(--client); border-color: var(--client-bd); }
+  .issue .btn { background: #fff; }
+  .issue .sizing, .issue .question, .issue .words, .issue .passage, .issue .acc { background: #fff; }
+  .why { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 2px; font-size: 13px; color: var(--s600); }
+  .why li::before { content: "✓"; color: var(--ok-fg); margin-right: 8px; }
   .modal-bg { position: fixed; inset: 0; background: rgb(33 31 28 / .38); z-index: 50; display: grid; place-items: center; padding: 30px; }
   .modal { background: #fff; border-radius: 10px; width: min(760px, 100%); max-height: 85vh; overflow: auto; box-shadow: 0 24px 60px -12px rgb(0 0 0 / .32); }
   .modal header { padding: 14px 18px; border-bottom: 1px solid var(--s200); display: flex; align-items: center; gap: 10px; }
@@ -658,7 +679,7 @@ function pill(c, k) {
   return `<span class="pill ${cl}">${t}</span>`;
 }
 const okPill = '<span class="pill t-ok" aria-label="Fine">✓</span>';
-const originHtml = o => (o ? `<span class="orig ${o === 'changed by you' ? 'you' : /assumed|default/.test(o) ? 'assumed' : ''}">${o}</span>` : '');
+const originHtml = (o, extra = '') => (o || extra ? `<span class="orig ${o === 'changed by you' ? 'you' : /assumed|default/.test(o || '') ? 'assumed' : ''}">${[o, extra].filter(Boolean).join('; ')}</span>` : '');
 
 function units(c, r) {
   const parts = [`<span class="u"><small>Customer</small>${r.cust}</span>`];
@@ -671,8 +692,7 @@ function valueHtml(c, r) {
   if (r.cust && r.check === 'process') return units(c, r);
   const v = rowVal(c, r);
   let h = v ? `<b>${v}</b>` : '<span class="dim">—</span>';
-  h += originHtml(rowOrigin(c, r));
-  if (r.cust && r.check !== 'process') h += `<span class="orig">customer wrote ${r.cust}</span>`;
+  h += originHtml(rowOrigin(c, r), r.cust && r.check !== 'process' ? `customer wrote ${r.cust}` : '');
   return h;
 }
 function labelOf(i, v) {
@@ -704,7 +724,7 @@ function codeResults() {
 }
 function issueBody(c, k, withTitle = true) {
   const i = c.line.issues[k], v = c.a[k], p = bag(S.pend, c.line.id)[k];
-  let h = `<div class="issue">${withTitle ? `<div class="it">${i.title}</div>` : ''}<div class="muted">${fx(i.detail, c)}</div>${i.extra ? i.extra(c) : ''}`;
+  let h = `<div class="issue ${v === undefined ? `k-${i.kind}` : ''}">${withTitle ? `<div class="it">${i.title}</div>` : ''}<div class="muted">${fx(i.detail, c)}</div>${i.extra ? i.extra(c) : ''}`;
   if (v !== undefined) h += `<div class="done ${v === 'ask' ? 'askd' : ''}">${v === 'ask' ? '?' : '✓'} ${doneText(c, k, v)} <button class="btn ghost sm" data-act="undo" data-k="${k}">Undo</button></div>`;
   else if (p) {
     const nx = i.actions.find(x => x[0] === p)[2];
@@ -713,9 +733,11 @@ function issueBody(c, k, withTitle = true) {
   } else h += btns(c, k, i.actions);
   return h + '</div>';
 }
-function changeControl(c, r) {
+function changeControl(c, r, part = 'both') {
   if (!r.options && !r.edit) return '';
-  if (S.editing !== `${c.line.id}:${r.k}`) return ` <button class="btn ghost sm chgbtn" data-act="edit" data-k="${r.k}">Change</button>`;
+  const editing = S.editing === `${c.line.id}:${r.k}`;
+  if (!editing) return part === 'row' ? '' : ` <button class="btn ghost sm chgbtn" data-act="edit" data-k="${r.k}">Change</button>`;
+  if (part === 'btn') return '';
   const cur = r.check === 'process' ? rowSized(c, r) : rowVal(c, r);
   const control = r.options
     ? `<select id="editVal">${r.options.map(o => `<option ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}</select>`
@@ -725,7 +747,7 @@ function changeControl(c, r) {
 function productExtra(c, r, withQuote = true) {
   if (r.k !== 'product') return '';
   let h = withQuote && r.quote ? `<div class="quote">“${r.quote}”</div>` : '';
-  if (r.why) h += `<div class="orig" style="margin-top:4px">${r.why.join('; ')}</div>`;
+  if (r.why) h += `<ul class="why">${r.why.map(w => `<li>${w}</li>`).join('')}</ul>`;
   if (r.considered) h += `<details style="margin-top:4px"><summary class="link" style="display:inline;cursor:pointer">Ruled out (${r.considered.length})</summary><ul style="margin:4px 0 0;padding-left:16px" class="muted">${r.considered.map(([n, w]) => `<li><b>${n}</b>: ${w}</li>`).join('')}</ul></details>`;
   return h;
 }
@@ -803,9 +825,19 @@ function renderA(c) {
   };
   const row = r => {
     const k = issueOn(c, r), flag = k && c.a[k] === undefined;
-    return `<tr id="row-${r.k}" class="${flag ? 'flag' : ''}"><td class="lbl">${r.label}</td>
-      <td>${valueHtml(c, r)}${changeControl(c, r)}${r.check === 'process' && r.note ? `<div class="orig">${r.note}</div>` : ''}${productExtra(c, r)}${k ? issueBody(c, k) : ''}</td>
-      <td class="st">${k ? pill(c, k) : okPill}</td></tr>`;
+    const lbl = `<td class="lbl">${r.label}${k ? `<div>${pill(c, k)}</div>` : ''}</td>`;
+    const act = `<td class="act">${changeControl(c, r, 'btn')}</td>`;
+    const edit = changeControl(c, r, 'row');
+    if (r.check === 'process' && r.cust) {
+      const sized = rowSized(c, r), back = c.e[r.k] === undefined ? fx(r.back, c) : null;
+      const sizedLabel = c.e[r.k] !== undefined ? '<span class="orig you">changed by you</span>' : '';
+      const main = `<tr id="row-${r.k}" class="${flag ? 'flag' : ''}">${lbl}<td class="fig">${r.cust}</td>
+        <td class="fig">${sized || '<span class="dim">—</span>'}${sizedLabel}${r.note ? `<span class="orig">${r.note}</span>` : ''}</td>
+        <td class="fig">${back || '<span class="dim">same</span>'}</td>${act}</tr>`;
+      const sub = k || edit ? `<tr class="sub ${flag ? 'flag' : ''}"><td></td><td colspan="4">${edit}${k ? issueBody(c, k) : ''}</td></tr>` : '';
+      return main + sub;
+    }
+    return `<tr id="row-${r.k}" class="${flag ? 'flag' : ''}">${lbl}<td colspan="3">${valueHtml(c, r)}${edit}${productExtra(c, r)}${k ? issueBody(c, k) : ''}</td>${act}</tr>`;
   };
   const secs = CHECKS.map(([ch, , title], idx) => {
     let rows = rowsOf(c).filter(r => r.check === ch);
@@ -816,7 +848,8 @@ function renderA(c) {
       if (!S.showAll) rows = rows.filter(r => issueOn(c, r));
       toggle = `<span class="grow"></span><button class="btn ghost sm" data-act="showall">${S.showAll ? 'Show only what needs a decision' : `Show all ${all} rows (${fine.length} fine)`}</button>`;
     }
-    return `<div class="sec"><h3><span class="num">${idx + 1}</span>${title}${toggle}</h3><table class="rowt">${rows.map(row).join('')}</table></div>`;
+    const colh = ch === 'process' ? '<tr class="colh"><td></td><td>Customer asked</td><td>Sized at</td><td>On the quote</td><td></td></tr>' : '';
+    return `<div class="sec"><h3><span class="num">${idx + 1}</span>${title}${toggle}</h3><table class="rowt">${colh}${rows.map(row).join('')}</table></div>`;
   }).join('');
   return wrapSheet(c, `<div class="checks">${CHECKS.map(([ch, n, t]) => chip(n, t, ch)).join('')}<span class="grow"></span><span class="muted" style="font-size:13px">Item code</span> <span class="chip">${c.d.code}</span></div>${secs}`);
 }
