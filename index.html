@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<title>FlowOS: line review layouts for Flowtech</title>
+<style>
+  :root {
+    --brand: #c52e33; --brand-50: #fdedee; --brand-700: #aa252a;
+    --s0: #ffffff; --s50: #f7f7f5; --s100: #f0f0ee; --s200: #e5e5e2; --s300: #d4d4d0;
+    --s400: #a3a3a0; --s500: #6b6a65; --s600: #55534e; --s700: #3a3835; --s800: #211f1c;
+    --ok: #ecf6ef; --ok-fg: #1f6b3f; --ok-bd: #c3e2ce;
+    --warn: #fdf3e3; --warn-fg: #8a5a12; --warn-bd: #edd6ac;
+    --info: #eef1f4; --info-fg: #3d5270; --info-bd: #cfd6de;
+    --choose: #edf3fd; --choose-fg: #2f5bb7; --choose-bd: #c9d9f4;
+    --ask: #f4f0fb; --ask-fg: #5b3a9e; --ask-bd: #ddd3f1;
+    --client: #fdedee; --client-fg: #aa252a; --client-bd: #f3c4c6;
+    --blind: #d64545; --span: #2f5bb7; --r: 6px;
+    --sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--s50); color: var(--s800); font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--choose-fg); outline-offset: 2px; border-radius: 4px; }
+  input[type=text], select { border: 1px solid var(--s300); border-radius: var(--r); padding: 5px 9px; background: #fff; color: var(--s800); min-height: 32px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+  /* Opening */
+  .intro { background: var(--s0); border-bottom: 1px solid var(--s200); }
+  .intro-in { max-width: 1120px; margin: 0 auto; padding: 28px 24px 24px; }
+  .wordmark { font-weight: 600; color: var(--brand); font-size: 15px; letter-spacing: -.01em; }
+  .wordmark span { color: var(--s500); font-weight: 400; margin-left: 10px; }
+  .intro h1 { font-size: 28px; line-height: 1.2; letter-spacing: -.02em; font-weight: 600; margin: 18px 0 8px; max-width: 34ch; }
+  .intro p.lede { margin: 0; max-width: 68ch; color: var(--s600); font-size: 15px; }
+  .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+  .opt { text-align: left; background: var(--s0); border: 1px solid var(--s200); border-radius: 10px; padding: 14px; display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: start; transition: border-color .15s, box-shadow .15s; }
+  .opt:hover { border-color: var(--s300); }
+  .opt.on { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+  .opt b { display: block; font-size: 15px; font-weight: 600; }
+  .opt .letter { color: var(--brand); font-weight: 600; margin-right: 6px; }
+  .opt small { display: block; color: var(--s600); font-size: 12.5px; margin-top: 4px; line-height: 1.45; }
+  .schem { height: 70px; border: 1px solid var(--s200); border-radius: 6px; background: var(--s50); padding: 7px; display: grid; gap: 4px; }
+  .schem i { display: block; background: var(--s300); border-radius: 2px; }
+  .schem i.hot { background: #e9b9ba; }
+  .schem.a { grid-template-rows: 1fr 1.4fr 1fr; }
+  .schem.a i { display: grid; }
+  .schem.b { grid-template-columns: 34px 1fr; }
+  .schem.b .col { display: grid; gap: 3px; grid-auto-rows: 6px; }
+  .schem.c { grid-auto-rows: 7px; gap: 3px; }
+  .meta-row { display: flex; gap: 18px; flex-wrap: wrap; align-items: baseline; margin-top: 18px; font-size: 12.5px; color: var(--s500); }
+  .meta-row b { color: var(--s700); font-weight: 500; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 18px 24px 80px; }
+  .lines-h { display: flex; align-items: baseline; gap: 12px; margin: 4px 0 8px; }
+  .lines-h h2 { font-size: 14px; font-weight: 600; margin: 0; }
+  .lines-h span { color: var(--s500); font-size: 12.5px; }
+  .lines { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .lt { border: 1px solid var(--s200); background: var(--s0); border-radius: 8px; padding: 9px 12px; text-align: left; color: var(--s800); display: flex; flex-direction: column; gap: 4px; }
+  .lt:hover { border-color: var(--s300); }
+  .lt.on { border-color: var(--s800); box-shadow: 0 0 0 1px var(--s800); }
+  .lt b { font-size: 13px; font-weight: 600; }
+  .lt .lt-sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--s500); }
+
+  .sheet { background: var(--s0); border: 1px solid var(--s200); border-radius: 10px; box-shadow: 0 1px 2px rgb(33 31 28 / .04), 0 12px 32px -12px rgb(33 31 28 / .14); overflow: hidden; }
+  .head { padding: 16px 22px 14px; border-bottom: 1px solid var(--s200); display: flex; gap: 12px; align-items: center; }
+  .head h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .head .meta { color: var(--s500); margin-top: 3px; font-size: 12.5px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .chip { font-family: var(--mono); font-size: 12px; background: var(--s100); border: 1px solid var(--s200); border-radius: 4px; padding: 1px 7px; color: var(--s700); white-space: nowrap; }
+  .chip .q { color: var(--brand); font-weight: 600; }
+  .grow { flex: 1; min-width: 0; }
+  .btn { border: 1px solid var(--s300); background: var(--s0); border-radius: var(--r); padding: 6px 12px; color: var(--s800); font-weight: 500; font-size: 13px; line-height: 1.3; }
+  .btn:hover { background: var(--s50); border-color: var(--s400); }
+  .btn.pri { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn.pri:hover { background: var(--brand-700); }
+  .btn.pri:disabled { background: var(--s200); border-color: var(--s200); color: var(--s500); cursor: not-allowed; }
+  .btn.ghost { border-color: transparent; color: var(--s600); padding: 4px 8px; background: none; font-weight: 500; }
+  .btn.ghost:hover { background: var(--s100); }
+  .btn.sm { padding: 4px 10px; font-size: 12.5px; }
+  .btn.askb { border-color: var(--ask-bd); color: var(--ask-fg); background: #fcfbfe; }
+  .link { color: var(--choose-fg); background: none; border: 0; padding: 0; text-decoration: underline; text-decoration-color: rgb(47 91 183 / .35); text-underline-offset: 3px; font-size: 12.5px; }
+  .link:hover { text-decoration-color: currentColor; }
+  .foot { display: flex; align-items: center; gap: 8px; padding: 12px 22px; border-top: 1px solid var(--s200); background: var(--s50); flex-wrap: wrap; }
+  .foot .grow { color: var(--s600); font-size: 13px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; border: 1px solid; border-radius: 4px; padding: 0 7px; line-height: 20px; white-space: nowrap; }
+  .t-ok { background: var(--ok); color: var(--ok-fg); border-color: var(--ok-bd); }
+  .t-check { background: var(--info); color: var(--info-fg); border-color: var(--info-bd); }
+  .t-differs { background: var(--warn); color: var(--warn-fg); border-color: var(--warn-bd); }
+  .t-choose { background: var(--choose); color: var(--choose-fg); border-color: var(--choose-bd); }
+  .t-ask { background: var(--ask); color: var(--ask-fg); border-color: var(--ask-bd); }
+  .t-client { background: var(--client); color: var(--client-fg); border-color: var(--client-bd); }
+  .t-mute { background: var(--s100); color: var(--s600); border-color: var(--s200); }
+  .muted { color: var(--s500); } .dim { color: var(--s400); } .okc { color: var(--ok-fg); }
+  .quote { border-left: 2px solid var(--s300); padding-left: 10px; color: var(--s600); margin: 8px 0 0; }
+  .orig { font-size: 12px; color: var(--s500); margin-left: 8px; }
+  .orig.you { color: var(--choose-fg); }
+  .orig.assumed { color: var(--warn-fg); }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+  .done { margin-top: 8px; color: var(--ok-fg); font-size: 13px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .done.askd { color: var(--ask-fg); }
+  .question { margin-top: 10px; padding: 10px 12px; background: var(--s50); border: 1px solid var(--s200); border-radius: var(--r); }
+  .banner { padding: 9px 22px; border-bottom: 1px solid var(--s200); font-size: 13px; display: flex; gap: 10px; align-items: center; }
+  .banner.ok { background: var(--ok); color: var(--ok-fg); }
+  .banner.note { background: var(--choose); color: var(--choose-fg); }
+  .banner.exc { background: var(--s100); color: var(--s600); }
+  .summary { padding: 12px 22px; border-bottom: 1px solid var(--s200); background: #fbfdfb; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 13px; }
+  .summary h6 { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--s600); }
+  .summary ul { margin: 0; padding-left: 16px; }
+  .dimmed { opacity: .45; pointer-events: none; }
+  .units { display: inline-flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+  .units .u { display: inline-flex; flex-direction: column; line-height: 1.25; }
+  .units .u small { font-size: 11.5px; color: var(--s500); }
+  .units .arr { color: var(--s400); padding-bottom: 1px; }
+  .editrow { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .chgbtn { font-size: 12.5px; margin-left: 4px; }
+
+  .sizing { border: 1px solid var(--s200); border-radius: 8px; padding: 12px 14px; background: var(--s0); margin-top: 10px; }
+  .sizing .cap { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; font-size: 13px; flex-wrap: wrap; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--s500); flex-wrap: wrap; }
+  .sw { display: inline-block; width: 12px; height: 8px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  .bar { display: grid; grid-template-columns: 58px 1fr 128px; align-items: center; gap: 12px; height: 28px; }
+  .bar .sz { font-size: 13px; color: var(--s600); }
+  .bar.pick .sz { font-weight: 600; color: var(--s800); }
+  .track { position: relative; height: 10px; background: var(--s50); border-radius: 5px; border: 1px solid var(--s200); }
+  .seg { position: absolute; top: -1px; height: 10px; border-radius: 5px; background: var(--s300); }
+  .bar.pick .seg { background: #2e9a5c; }
+  .blind { position: absolute; top: -1px; height: 10px; z-index: 2; border-radius: 3px; background: repeating-linear-gradient(45deg, var(--blind), var(--blind) 2px, #f7d4d4 2px, #f7d4d4 4px); }
+  .span { position: absolute; top: -6px; height: 20px; border: 2px solid var(--span); border-radius: 4px; background: rgb(47 91 183 / .06); pointer-events: none; }
+  .bar .cov { font-size: 12.5px; text-align: right; }
+  .axis { display: grid; grid-template-columns: 58px 1fr 128px; gap: 12px; font-size: 11px; color: var(--s400); margin-top: 2px; }
+  .axis .ticks { display: flex; justify-content: space-between; }
+  .override { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--s200); font-size: 13px; color: var(--s700); }
+  .override input { margin-top: 3px; accent-color: var(--brand); }
+  .words { padding: 8px 10px; background: var(--s50); border-radius: var(--r); margin-top: 8px; }
+  .words mark { background: #fff2b3; padding: 0 2px; border-radius: 2px; }
+  .passages { display: grid; gap: 6px; margin-top: 10px; }
+  .passage { border: 1px solid var(--s200); border-radius: var(--r); padding: 7px 10px; }
+  .passage small { display: block; font-size: 12px; color: var(--s500); }
+  .acc { margin-top: 10px; border: 1px solid var(--s200); border-radius: var(--r); }
+  .acc div { display: flex; gap: 10px; padding: 8px 10px; align-items: center; }
+  .codes { margin-top: 8px; border: 1px solid var(--s200); border-radius: var(--r); max-height: 220px; overflow: auto; background: #fff; }
+  .codes button { display: grid; grid-template-columns: 96px 1fr auto; gap: 10px; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--s100); background: #fff; padding: 8px 10px; align-items: center; }
+  .codes button:hover { background: var(--s50); }
+  .codes button:first-child { border-top: 0; }
+
+  .checks { display: flex; gap: 8px; padding: 10px 22px; border-bottom: 1px solid var(--s200); background: var(--s50); flex-wrap: wrap; align-items: center; }
+  .stepchip { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--s200); background: var(--s0); border-radius: 6px; padding: 4px 10px; font-size: 13px; }
+  .stepchip .n { font-weight: 600; color: var(--s500); font-variant-numeric: tabular-nums; }
+  .sec { padding: 16px 22px; border-bottom: 1px solid var(--s200); }
+  .sec h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; display: flex; gap: 10px; align-items: center; }
+  .sec h3 .num { width: 22px; height: 22px; border-radius: 50%; background: var(--s800); color: #fff; display: inline-grid; place-items: center; font-size: 12px; font-weight: 600; }
+  .rowt { width: 100%; border-collapse: collapse; }
+  .rowt td { padding: 11px 10px; border-top: 1px solid var(--s100); vertical-align: top; }
+  .rowt tr:first-child td { border-top: 0; }
+  .rowt td.lbl { width: 190px; color: var(--s600); padding-left: 0; }
+  .rowt td.st { width: 120px; text-align: right; padding-right: 0; }
+  .rowt tr.flag > td { background: linear-gradient(#fffcf6, #fffcf6); }
+  .rowt tr.flag > td.lbl { color: var(--s800); font-weight: 500; }
+  .issue { border: 1px solid var(--s200); border-radius: 8px; padding: 12px 14px; margin-top: 10px; background: var(--s0); max-width: 760px; }
+  .issue .it { font-weight: 600; margin-bottom: 2px; }
+  .issue > .muted { color: var(--s600); }
+  .tray { margin: 0; padding: 14px 22px; background: var(--ask); border-top: 1px solid var(--ask-bd); }
+  .tray h4 { margin: 0 0 6px; color: var(--ask-fg); font-size: 13.5px; font-weight: 600; }
+  .tray ol { margin: 0; padding-left: 20px; color: var(--s700); }
+
+  .split { display: grid; grid-template-columns: 300px 1fr; min-height: 560px; }
+  .rail { border-right: 1px solid var(--s200); background: var(--s50); padding: 8px 0 14px; }
+  .rail h5 { margin: 14px 16px 6px; font-size: 12.5px; font-weight: 600; color: var(--s600); display: flex; justify-content: space-between; }
+  .rail h5 span + span { font-weight: 400; color: var(--s500); }
+  .ri { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; border: 0; background: none; padding: 7px 16px; border-left: 3px solid transparent; color: var(--s800); font-size: 13.5px; }
+  .ri:hover { background: var(--s100); }
+  .ri.on { background: var(--s0); border-left-color: var(--brand); }
+  .ri .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex: none; }
+  .ri .sub { display: block; font-size: 12px; color: var(--s500); }
+  .ri.res { color: var(--s500); }
+  .ri.fine { padding: 3px 16px 3px 34px; font-size: 12.5px; color: var(--s500); }
+  .pane { padding: 20px 26px; }
+  .pane h3 { margin: 8px 0 2px; font-size: 16px; font-weight: 600; }
+  .kv { display: grid; grid-template-columns: 140px 1fr; gap: 8px 14px; margin: 14px 0; }
+  .kv dt { color: var(--s500); }
+  .kv dd { margin: 0; }
+
+  .ctools { display: flex; gap: 14px; align-items: center; padding: 10px 22px; border-bottom: 1px solid var(--s200); background: var(--s50); flex-wrap: wrap; font-size: 13px; }
+  .ctools label { display: inline-flex; gap: 7px; align-items: center; }
+  .ctools input { accent-color: var(--brand); }
+  .ct { width: 100%; border-collapse: collapse; }
+  .ct th { text-align: left; font-size: 12.5px; color: var(--s500); font-weight: 500; padding: 9px 12px; border-bottom: 1px solid var(--s200); }
+  .ct td { padding: 10px 12px; border-bottom: 1px solid var(--s100); vertical-align: top; }
+  .ct tr.grp td { background: var(--s50); font-weight: 600; font-size: 13px; color: var(--s700); padding: 7px 12px; }
+  .ct tr.flag td { background: #fffcf6; }
+  .ct tr.flag td:first-child { box-shadow: inset 3px 0 0 var(--kc, var(--warn-fg)); }
+  .ct tr.exp td { background: var(--s50); padding-top: 4px; padding-bottom: 14px; }
+  .rowbtn { border: 0; background: none; padding: 0; color: inherit; text-align: left; }
+  .rowbtn b { font-weight: 500; }
+  .hidden-count { padding: 10px 22px; color: var(--s500); font-size: 12.5px; border-bottom: 1px solid var(--s100); }
+
+  .modal-bg { position: fixed; inset: 0; background: rgb(33 31 28 / .38); z-index: 50; display: grid; place-items: center; padding: 30px; }
+  .modal { background: #fff; border-radius: 10px; width: min(760px, 100%); max-height: 85vh; overflow: auto; box-shadow: 0 24px 60px -12px rgb(0 0 0 / .32); }
+  .modal header { padding: 14px 18px; border-bottom: 1px solid var(--s200); display: flex; align-items: center; gap: 10px; }
+  .modal header b { flex: 1; font-weight: 600; }
+  .modal .body { padding: 16px 18px; }
+  .mail { white-space: pre-wrap; font-size: 13px; line-height: 1.6; max-width: 80ch; }
+  .mail mark { background: #fff2b3; border-radius: 2px; padding: 0 1px; }
+  .mail .hd { color: var(--s500); font-size: 12.5px; margin-bottom: 8px; }
+  .mail + .mail { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--s200); }
+  .seg2 { display: inline-flex; border: 1px solid var(--s300); border-radius: var(--r); overflow: hidden; align-self: center; }
+  .seg2 button { border: 0; background: #fff; padding: 5px 12px; font-size: 13px; font-weight: 500; color: var(--s600); }
+  .seg2 button + button { border-left: 1px solid var(--s300); }
+  .seg2 button.on { background: var(--s800); color: #fff; }
+  .ds { padding: 16px 22px 20px; }
+  .ds-top { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .obar { display: flex; height: 8px; width: 260px; border-radius: 4px; overflow: hidden; background: var(--s100); }
+  .obar i { display: block; height: 100%; }
+  .okey { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--s600); }
+  .okey span { display: inline-flex; gap: 4px; align-items: center; }
+  .okey b { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .ds h4 { margin: 18px 0 4px; font-size: 13.5px; font-weight: 600; color: var(--s800); }
+  .dst { width: 100%; border-collapse: collapse; }
+  .dst td { padding: 8px 10px; border-top: 1px solid var(--s100); vertical-align: top; }
+  .dst td.l { width: 230px; color: var(--s600); }
+  .dst td.o { width: 260px; font-size: 12.5px; color: var(--s500); }
+  .dst td.s { width: 170px; text-align: right; }
+  .dst tr.open td { background: #fffdf8; }
+  .dst tr.closed td { color: var(--s400); }
+  .od { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .remarks { margin: 4px 0 0; padding-left: 18px; }
+  @media print {
+    .top, .pitch, .note, .lines, .foot, .tray, .btn, .link, .seg2, .chgbtn { display: none !important; }
+    body { background: #fff; } .wrap { padding: 0; } .sheet { box-shadow: none; border: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="intro"><div class="intro-in">
+  <div class="wordmark">FlowOS<span>Prototype for Flowtech</span></div>
+  <h1>Reviewing a line: three layouts to compare</h1>
+  <p class="lede">On the 3 December call, your team said checking a line meant reading three separate stories: the process figures at the top, the product in the middle and the open points below. Each layout puts them in one place. All three run on the same four-line enquiry, so you can compare them on the same decisions.</p>
+  <div class="options" id="tabs"></div>
+  <div class="meta-row"><span>Enquiry <b>FQ-26-27-00412</b>, Clearwater Chemicals</span><span>Made-up data; figures are illustrative</span><span>Nothing is saved or sent</span><button class="link" data-act="reset">Start over</button></div>
+</div></header>
+<main class="wrap">
+  <div class="lines-h"><h2>Lines in this enquiry</h2><span>Switch layouts at any point; your decisions carry over.</span></div>
+  <div class="lines" id="lines"></div>
+  <div id="app"></div>
+</main>
+<div id="modal"></div>
+
+<script>
+const OPTIONS = {
+  A: { name: 'A · Three checks', blurb: 'One page in the order you check: product, process, code. Each problem sits under its value.', sub: '',
+       pitch: '<b>One page, in the order you check a line:</b> ① the product and its item code, ② the process figures, ③ the code. Each figure appears once, with its problem right under it. Everything to ask the customer collects in one list at the bottom.' },
+  B: { name: 'B · To-do list', blurb: 'Open points listed on the left. Settle one and the next opens beside it.', sub: '',
+       pitch: '<b>A to-do list of what needs a decision</b>, grouped by the three checks. Click a point: the right side shows what the customer wrote, what we use, and the buttons to settle it. Settling one moves you to the next. What is already fine is listed quietly under each check and can still be changed.' },
+  C: { name: 'C · Customer vs quote', blurb: 'One table: what the customer asked beside what we quote, with problems flagged.', sub: '',
+       pitch: '<b>One table comparing what the customer asked with what we quote</b>, in their unit, the unit we sized in, and back. Rows needing a decision are flagged; hide the rest with one switch. Click a row to settle or change it in place.' },
+};
+const SCHEM = {
+  A: '<span class="schem a" aria-hidden="true"><i></i><i class="hot"></i><i></i></span>',
+  B: '<span class="schem b" aria-hidden="true"><span class="col"><i class="hot"></i><i></i><i></i><i></i><i></i></span><i></i></span>',
+  C: '<span class="schem c" aria-hidden="true"><i></i><i class="hot"></i><i></i><i class="hot"></i><i></i><i></i></span>',
+};
+const KIND = {
+  client: ['t-client', 'Customer change', 'var(--client-fg)'],
+  differs: ['t-differs', 'Differs', 'var(--warn-fg)'],
+  check: ['t-check', 'Check', 'var(--info-fg)'],
+  choose: ['t-choose', 'Choose', 'var(--choose-fg)'],
+  ask: ['t-ask', 'Ask', 'var(--ask-fg)'],
+};
+const CHECKS = [['product', '①', 'Product'], ['process', '②', 'Process'], ['code', '③', 'Code']];
+const pad = n => String(n).padStart(3, '0');
+const ABBR = { PTFE: 'PT', 'Hard rubber': 'HR', Neoprene: 'NE', 'SS 316L': 'S6', 'Hastelloy C': 'HC', Titanium: 'TI',
+  '24 V DC': 'D24', '230 V AC': 'A230', '1/2" BSP (F) screwed': 'B05F', '1/2" NPT (F) screwed': 'N05F', Custom: 'CUS' };
+const settled = v => v !== undefined && v !== 'ask' && v !== 'hand';
+const pick = (a, e, k, i) => (e[k] !== undefined ? e[k] : settled(a[i]) ? a[i] : null);
+const mark = v => (v === null ? '<span class="q">?</span>' : ABBR[v] || v.slice(0, 3).toUpperCase());
+
+/* -------------------- The enquiry -------------------- */
+const MAIL = [
+  { hd: 'From: purchase@clearwater-chem.example · 2 Dec · RFQ – flow instruments, utilities block',
+    body: `Dear Sir,
+
+Please quote your best price for the following:
+
+1. Magnetic flow meter, Tag FT-101, Qty 2
+   Fluid: Treated water. Flow rate: 0.3 – 9.2 m3/hr, normal 6. Line size: 2" (50 NB).
+   Operating pressure 6 kg/cm2. Temp: 40 deg C. Power supply: 24V DC. Output 4-20mA with pulse. IP67.
+
+2. Magnetic flow meter for CW line, Tag FT-102, Qty 1
+   Max flow 12 m3/hr. Line size 2". Pressure 4 bar. With alarm contact.
+
+3. Glass tube rotameter, Tag RM-07, Qty 4
+   Flow 2 to 5 LPM water. End connection 1/2" screwed BSP(F). Pressure 3 kg/cm2.
+   With alarm relay. Calibration certificate required. IBR approval.
+
+Note: all rotameters shall be suitable for 5 kg/cm2.
+
+Regards,
+Purchase dept.` },
+  { hd: 'From: purchase@clearwater-chem.example · 3 Dec · Re: Quotation FQ-26-27-00398 (RM-12)',
+    body: `Dear Sir,
+
+Ref. your quotation for metal tube rotameter RM-12: please change the indicator to 24 V DC with 4–20 mA output and revise.
+
+Regards` },
+];
+
+/* -------------------- Line 1: everything we size and decode -------------------- */
+const L1 = {
+  id: 'L1', no: 1, tag: 'FT-101', qty: 2,
+  passages: ['Magnetic flow meter, Tag FT-101, Qty 2', 'Fluid: Treated water', 'Flow rate: 0.3 – 9.2 m3/hr, normal 6', 'Line size: 2" (50 NB)', 'Operating pressure 6 kg/cm2', 'Temp: 40 deg C', 'Power supply: 24V DC', 'Output 4-20mA with pulse', 'IP67'],
+  derive(a, e) {
+    const size = a.line === 'size50' ? 50 : 25;
+    const liner = pick(a, e, 'liner', 'liner'), el = pick(a, e, 'electrode', 'electrode');
+    const power = e.power ?? (a.power === 'take' ? '24 V DC' : '230 V AC');
+    return { product: 'Electromagnetic Flowmeter', size, liner, el, power,
+      code: `FEM-${pad(size)}-${mark(liner)}-${mark(el)}-${mark(power)}` };
+  },
+  sizing: { unit: 'm³/h', axis: 10, ticks: [0, 2, 4, 6, 8, 10], cust: [0.3, 9.2], best: 25,
+    sizes: [[15, 0.19, 3.18], [25, 0.53, 8.84], [40, 1.36, 22.6], [50, 2.12, 35.3]] },
+  rows: [
+    { check: 'product', k: 'product', label: 'Product', value: 'Electromagnetic Flowmeter', origin: 'the product the customer named',
+      quote: 'Magnetic flow meter, Tag FT-101', considered: [['Turbine Flowmeter', 'not offered: the customer named a magnetic flow meter']],
+      why: ['Treated water conducts (≥ 5 µS/cm assumed): fits', 'Pressure 5.88 bar g ≤ 16 bar g: fits', 'Temperature 40 °C ≤ 120 °C: fits'] },
+    { check: 'product', k: 'size', label: 'Size', value: d => `${d.size} NB`, origin: 'covers the most of the customer’s flow', issue: 'line', cust: '50 NB line' },
+    { check: 'process', k: 'fluid', label: 'Fluid', cust: 'Treated water', sized: 'Water', note: 'conductive, assumed ≥ 5 µS/cm', quote: 'Fluid: Treated water' },
+    { check: 'process', k: 'flow', label: 'Flow min / op / max', cust: '0.3 / 6 / 9.2 m³/h', sized: '0.3 / 6 / 9.2 m³/h', issue: 'flow', quote: 'Flow rate: 0.3 – 9.2 m3/hr, normal 6', edit: true },
+    { check: 'process', k: 'pressure', label: 'Operating pressure', cust: '6 kg/cm² g', sized: '5.88 bar g', back: '6 kg/cm² g', note: 'meter takes up to 16 bar g', quote: 'Operating pressure 6 kg/cm2', edit: true },
+    { check: 'process', k: 'temp', label: 'Operating temperature', cust: '40 °C', sized: '40 °C', note: 'liner takes up to 120 °C', quote: 'Temp: 40 deg C', edit: true },
+    { check: 'code', k: 'liner', label: 'Liner', value: d => d.liner, issue: 'liner', options: ['PTFE', 'Hard rubber', 'Neoprene'] },
+    { check: 'code', k: 'electrode', label: 'Electrode', value: d => d.el, issue: 'electrode', options: ['SS 316L', 'Hastelloy C', 'Titanium'] },
+    { check: 'code', k: 'power', label: 'Power supply', value: d => d.power, issue: 'power', cust: '24 V DC', quote: 'Power supply: 24V DC', options: ['230 V AC', '24 V DC'] },
+    { check: 'code', k: 'output', label: 'Output', value: '4–20 mA + pulse', origin: 'stated', quote: 'Output 4-20mA with pulse', options: ['4–20 mA', '4–20 mA + pulse', '4–20 mA + HART'] },
+    { check: 'code', k: 'display', label: 'Display', value: 'Integral LCD', origin: 'assumed', options: ['Integral LCD', 'Remote LCD', 'Blind'] },
+    { check: 'code', k: 'conn', label: 'Process connection', value: 'ANSI 150# flanged', origin: 'assumed', options: ['ANSI 150# flanged', 'PN16 flanged', 'Tri-clover'] },
+    { check: 'code', k: 'enclosure', label: 'Enclosure', value: 'IP67', origin: 'stated', quote: 'IP67', options: ['IP65', 'IP67', 'IP68'] },
+  ],
+  issues: {
+    flow: { kind: 'check', title: 'Flow range partly outside the meter',
+      detail: d => `Customer wants 0.3–9.2 m³/h. ${d.size === 25 ? 'The 25 NB meter reads 0.53–8.84 m³/h: blind below 0.53 and above 8.84. 25 NB still covers the most of their range (93%).' : 'The 50 NB meter reads 2.12–35.3 m³/h: blind below 2.12, so 80% is covered.'}`,
+      extra: c => sizingBars(c),
+      actions: [['accept', d => `Keep ${d.size} NB`], ['std', 'Use Flowtech’s range']],
+      done: { accept: 'Kept; the blind area prints on the quote as a deviation', std: 'Datasheet shows Flowtech’s range; the customer’s 0.3–9.2 is kept as a deviation' } },
+    line: { kind: 'check', title: 'Meter smaller than the line',
+      detail: 'The line is 50 NB; the 25 NB meter needs 50 × 25 reducers.',
+      actions: [['accept', 'Keep 25 NB with reducers'], ['size50', 'Change to 50 NB']],
+      done: { accept: 'Kept 25 NB; reducers 50 × 25 noted on the quote', size50: 'Changed to 50 NB' },
+      note: { size50: 'Size set to 50 NB. Flow re-checked against 50 NB: 80% of the customer’s range covered.' } },
+    power: { kind: 'differs', title: 'Power supply differs', detail: d => `The customer asks for 24 V DC; the code holds ${d.power}.`,
+      actions: [['take', 'Use 24 V DC'], ['keep', 'Keep 230 V AC']],
+      done: { take: 'Using 24 V DC', keep: 'Kept 230 V AC; printed as a deviation' } },
+    liner: { kind: 'ask', title: 'Liner not given', detail: 'The item code needs a liner and the enquiry names none.',
+      actions: [['PTFE', 'PTFE'], ['Hard rubber', 'Hard rubber'], ['ask', 'Ask the customer']],
+      question: 'Which liner do you need: PTFE or hard rubber?' },
+    electrode: { kind: 'choose', title: 'Electrode not given', detail: 'The item code needs an electrode. For treated water the usual one is SS 316L.',
+      actions: [['SS 316L', 'SS 316L (usual)'], ['Hastelloy C', 'Hastelloy C'], ['ask', 'Ask the customer']],
+      question: 'Which electrode material do you need?' },
+  },
+};
+
+/* -------------------- Line 2: the wrong product, fixed by hand -------------------- */
+const CODES = [
+  ['TFM-050', 'Turbine Flowmeter 50 NB', '1.2–24 m³/h', 'Turbine Flowmeter', 50],
+  ['FEM-025', 'Electromagnetic Flowmeter 25 NB', '0.53–8.84 m³/h', 'Electromagnetic Flowmeter', 25],
+  ['FEM-040', 'Electromagnetic Flowmeter 40 NB', '1.36–22.6 m³/h', 'Electromagnetic Flowmeter', 40],
+  ['FEM-050', 'Electromagnetic Flowmeter 50 NB', '2.12–35.3 m³/h', 'Electromagnetic Flowmeter', 50],
+];
+const L2 = {
+  id: 'L2', no: 2, tag: 'FT-102', qty: 1,
+  passages: ['Magnetic flow meter for CW line, Tag FT-102, Qty 1', 'Max flow 12 m3/hr', 'Line size 2"', 'Pressure 4 bar', 'With alarm contact'],
+  derive(a) {
+    const fam = a.family || '';
+    const byCode = fam.startsWith('code:') ? CODES.find(x => x[0] === fam.slice(5)) : null;
+    const emf = byCode ? byCode[3].startsWith('Electro') : fam === 'switch';
+    const size = byCode ? byCode[4] : emf && a.size === '40' ? 40 : 50;
+    const min = emf ? (size === 40 ? 1.36 : size === 25 ? 0.53 : 2.12) : 1.2;
+    const fluid = settled(a.fluid) ? (a.fluid === 'unlisted' ? 'CW (not in the library)' : a.fluid) : null;
+    return { emf, size, min, fluid, pinned: !!byCode, product: emf ? 'Electromagnetic Flowmeter' : 'Turbine Flowmeter',
+      code: emf ? `FEM-${pad(size)}-PT-S6-A230` : 'TFM-050-SS-TC-A230' };
+  },
+  rows: [
+    { check: 'product', k: 'product', label: 'Product', value: d => d.product, origin: d => d.emf ? 'the product the customer named' : 'picked because Electromagnetic was ruled out',
+      quote: 'Magnetic flow meter for CW line', issue: 'family',
+      considered: [['Electromagnetic Flowmeter', 'ruled out: “does not offer a switch output”, read from “with alarm contact”'], ['Vortex Flowmeter', 'ruled out: 12 m³/h is below its 50 NB range']],
+      why: ['Cooling water, 4 bar g ≤ 40 bar g: fits', 'Max 12 m³/h within the 50 NB range: fits'] },
+    { check: 'product', k: 'size', label: 'Size', value: d => `${d.size} NB`, origin: d => d.pinned ? 'from the item code you picked' : 'the line size', issue: 'size', cust: '2" line' },
+    { check: 'process', k: 'fluid', label: 'Fluid', cust: 'CW', sized: d => d.fluid || 'Cooling water (guessed)', issue: 'fluid', quote: 'CW line' },
+    { check: 'process', k: 'flow', label: 'Flow min / op / max', cust: '— / — / 12 m³/h', sized: (d, a) => a.flowfig === 'use' ? `${d.min} / 8.4 / 12 m³/h` : '— / — / 12 m³/h', issue: 'flowfig', quote: 'Max flow 12 m3/hr', edit: true },
+    { check: 'process', k: 'pressure', label: 'Operating pressure', cust: '4 bar', sized: '4 bar g', note: 'read as gauge', quote: 'Pressure 4 bar', edit: true },
+    { check: 'process', k: 'temp', label: 'Operating temperature', cust: 'not stated', sized: (d, a) => a.temp === 'use' ? '30 °C (assumed)' : '—', issue: 'temp', edit: true },
+    { check: 'code', k: 'rotor', label: 'Rotor', value: 'SS 316', origin: 'default', when: d => !d.emf, options: ['SS 316', 'SS 410'] },
+    { check: 'code', k: 'bearing', label: 'Bearing', value: 'Tungsten carbide', origin: 'default', when: d => !d.emf, options: ['Tungsten carbide', 'PTFE'] },
+    { check: 'code', k: 'liner', label: 'Liner', value: 'PTFE', origin: 'default after the switch', when: d => d.emf, options: ['PTFE', 'Hard rubber'] },
+    { check: 'code', k: 'electrode', label: 'Electrode', value: 'SS 316L', origin: 'default after the switch', when: d => d.emf, options: ['SS 316L', 'Hastelloy C'] },
+    { check: 'code', k: 'alarm', label: 'Alarm contact', value: d => d.emf ? '1 relay output' : '2 reed switches', origin: 'stated', quote: 'With alarm contact', options: ['1 relay output', '2 reed switches'] },
+  ],
+  issues: {
+    family: { kind: 'differs', title: 'Not the product the customer asked for',
+      detail: 'The customer asked for a magnetic flow meter. Turbine was picked because Electromagnetic was ruled out: “does not offer a switch output”, read from “with alarm contact”.',
+      actions: [
+        ['emf', 'Use Electromagnetic instead', { text: 'Electromagnetic fits. Switching sets liner and electrode to their defaults and drops rotor and bearing.',
+          actions: [['keep', 'Keep Turbine'], ['switch', 'Switch to Electromagnetic']] }],
+        ['bycode', 'Pick by item code', 'search'],
+        ['keep', 'Keep Turbine; print the deviation']],
+      done: { switch: 'Switched to Electromagnetic Flowmeter', keep: 'Kept Turbine; “Turbine offered in place of magnetic” prints on the quote' },
+      note: { switch: 'Product set to Electromagnetic Flowmeter. Liner and electrode moved to their defaults; rotor and bearing dropped.' } },
+    size: { kind: 'check', title: 'Which size for Electromagnetic',
+      when: d => d.emf && !d.pinned,
+      detail: 'Up to 12 m³/h, Electromagnetic reads from 2.12 m³/h at 50 NB (the line size) and from 1.36 m³/h at 40 NB.',
+      actions: [['50', 'Keep 50 NB (line size)'], ['40', 'Change to 40 NB (reads lower flows)']],
+      done: { 50: 'Kept 50 NB', 40: 'Changed to 40 NB; reducers 50 × 40 noted' },
+      note: { 40: 'Size set to 40 NB. The suggested minimum flow moved to 1.36 m³/h.' } },
+    fluid: { kind: 'check', title: 'Fluid guessed from “CW”',
+      detail: '“CW” was read as Cooling water. Use it, or pick another fluid.',
+      actions: [['Cooling water', 'Use Cooling water'], ['chg', 'Change…', { text: 'Pick the fluid:',
+        actions: [['Chilled water', 'Chilled water'], ['Raw water', 'Raw water'], ['unlisted', 'Not in the fluid library']] }]],
+      done: { unlisted: 'Recorded “CW” as a fluid the library does not hold' } },
+    flowfig: { kind: 'choose', title: 'Only the maximum flow is given',
+      detail: d => `Suggested from the product: minimum ${d.min} m³/h (where it starts reading), operating 8.4 m³/h (70% of max). Both are marked assumed and can be changed.`,
+      actions: [['use', 'Use these'], ['blank', 'Leave min and operating blank']],
+      done: { use: 'Saved as assumed', blank: 'Left blank' } },
+    temp: { kind: 'choose', title: 'No temperature given',
+      detail: 'Suggested: ambient 30 °C, marked assumed.',
+      actions: [['use', 'Use 30 °C'], ['blank', 'Leave blank']],
+      done: { use: 'Saved 30 °C as assumed', blank: 'Left blank' } },
+  },
+};
+
+/* -------------------- Line 3: words, conflicts, notes and extras -------------------- */
+const L3 = {
+  id: 'L3', no: 3, tag: 'RM-07', qty: 4,
+  passages: ['Glass tube rotameter, Tag RM-07, Qty 4', 'Flow 2 to 5 LPM water', 'End connection 1/2" screwed BSP(F)', 'Pressure 3 kg/cm2', 'With alarm relay', 'Calibration certificate required', 'IBR approval', 'all rotameters shall be suitable for 5 kg/cm2'],
+  derive(a, e) {
+    const conn = pick(a, e, 'conn', 'conn');
+    const size = a.nosize === 'add' ? 15 : 25;
+    return { product: 'Glass Tube Rotameter', size, conn,
+      code: `GTR-${pad(size)}-${mark(conn)}-SS-${a.acc === 'remove' ? 'R0' : 'R1'}` };
+  },
+  rows: [
+    { check: 'product', k: 'product', label: 'Product', value: 'Glass Tube Rotameter', origin: 'the product the customer named', quote: 'Glass tube rotameter, Tag RM-07',
+      considered: [['Metal Tube Rotameter', 'not offered: the customer named glass tube']], why: ['Water at 3–5 kg/cm² ≤ 10 kg/cm²: fits'] },
+    { check: 'product', k: 'size', label: 'Size', value: d => d.size === 15 ? '15 NB (new item code)' : '25 NB', origin: d => d.size === 15 ? 'added to Item Master' : 'one size up: no item code at 15 NB', issue: 'nosize', cust: '1/2" (15 NB) ends' },
+    { check: 'process', k: 'fluid', label: 'Fluid', cust: 'water', sized: 'Water', quote: 'water' },
+    { check: 'process', k: 'flow', label: 'Flow min / max', cust: '“2 to 5 LPM”', sized: (d, a) => a.conv === 'conv' ? '0.12 – 0.30 m³/h' : 'words, not figures yet', back: (d, a) => a.conv === 'conv' ? '2 – 5 LPM' : null, issue: 'conv', quote: 'Flow 2 to 5 LPM water', edit: true },
+    { check: 'process', k: 'pressure', label: 'Operating pressure', cust: '3 kg/cm² (5 in the note)', sized: (d, a) => ({ 3: '2.94 bar g', 5: '4.90 bar g' })[a.conflict] || 'which one?', back: (d, a) => ({ 3: '3 kg/cm² g', 5: '5 kg/cm² g' })[a.conflict] || null, issue: 'conflict', edit: true },
+    { check: 'process', k: 'unres', label: 'IBR approval', cust: '“IBR approval”', sized: 'no field holds it', issue: 'unres', quote: 'IBR approval' },
+    { check: 'code', k: 'conn', label: 'End connection', value: d => d.conn, issue: 'conn', cust: '1/2" screwed BSP(F)', options: ['1/2" BSP (F) screwed', '1/2" NPT (F) screwed', 'Custom'] },
+    { check: 'code', k: 'tube', label: 'Tube', value: 'Borosilicate glass', origin: 'stated', options: ['Borosilicate glass'] },
+    { check: 'code', k: 'float', label: 'Float', value: 'SS 316', origin: 'default', options: ['SS 316', 'PTFE'] },
+    { check: 'code', k: 'acc', label: 'Accessories', value: (d, a) => a.acc === 'remove' ? 'none' : 'Alarm relay × 4', issue: 'acc', quote: 'With alarm relay' },
+    { check: 'code', k: 'note', label: 'Certificate', value: (d, a) => a.note === 'print' ? 'Calibration certificate (prints)' : '—', issue: 'note', quote: 'Calibration certificate required' },
+  ],
+  issues: {
+    nosize: { kind: 'check', title: 'No item code at 15 NB',
+      detail: 'The ends are 1/2" (15 NB). Glass tube rotameters have no 15 NB item code, so it is quoted one size up at 25 NB with 1/2" ends.',
+      actions: [['keep', 'Keep 25 NB'], ['add', 'Add 15 NB to Item Master']],
+      done: { keep: 'Kept 25 NB with 1/2" ends', add: 'Item Master form opened with Glass Tube Rotameter · 15 NB; the line takes the new code once it is saved' } },
+    conv: { kind: 'check', title: 'Flow is in words', detail: 'The figures and the unit are read from the customer’s words. Check them and convert.',
+      extra: () => '<div class="words">Flow <mark>2</mark> to <mark>5</mark> <mark>LPM</mark> water → <b>0.12 – 0.30 m³/h</b> <span class="orig">(1 LPM = 0.06 m³/h)</span></div>',
+      actions: [['conv', 'Convert to 0.12 – 0.30 m³/h']], done: { conv: 'Converted; sizing re-run in m³/h' } },
+    conflict: { kind: 'differs', title: 'Two pressures in the enquiry',
+      detail: 'The line gives one pressure and the note under the list another.',
+      extra: () => '<div class="passages"><div class="passage"><small>Line 3</small>“Pressure 3 kg/cm2”</div><div class="passage"><small>Note under the list</small>“all rotameters shall be suitable for 5 kg/cm2”</div></div>',
+      actions: [['3', 'Use 3 kg/cm² (line)'], ['5', 'Use 5 kg/cm² (note)']] },
+    unres: { kind: 'check', title: 'IBR approval has nowhere to go',
+      detail: 'No field of this product holds it, so it holds the line until someone decides.',
+      actions: [['remark', 'Print as a remark'], ['ignore', 'Not for this line']],
+      done: { remark: '“IBR approval: not offered” prints as a remark', ignore: 'Set aside for this line' } },
+    conn: { kind: 'choose', title: 'End connection matches no option exactly',
+      detail: 'The customer wrote “1/2" screwed BSP(F)”. Nearest options:',
+      actions: [['1/2" BSP (F) screwed', '1/2" BSP (F) screwed'], ['1/2" NPT (F) screwed', '1/2" NPT (F) screwed'], ['Custom', 'Custom (priced by hand)']],
+      done: { Custom: 'Custom: the customer’s wording prints; price it by hand' } },
+    acc: { kind: 'check', title: 'Alarm relay asked for',
+      detail: 'Quoted as an accessory, one per meter.',
+      extra: () => '<div class="acc"><div><b>Alarm relay</b><span class="grow orig">customer wrote “with alarm relay” · the product offers it</span><span>Qty 4</span></div></div>',
+      actions: [['keep', 'Keep it'], ['remove', 'Remove']], done: { keep: 'Alarm relay × 4 on the quote', remove: 'Removed' } },
+    note: { kind: 'check', title: 'Calibration certificate',
+      detail: 'A note, not an option: it prints on the quote if you keep it.',
+      actions: [['print', 'Print on the quote'], ['skip', 'Not needed']], done: { print: 'Prints under the line', skip: 'Left off the quote' } },
+  },
+};
+
+/* -------------------- Line 4: confirmed, then the customer changes it -------------------- */
+const L4 = {
+  id: 'L4', no: 4, tag: 'RM-12', qty: 1, confirmedAtStart: true,
+  passages: ['please change the indicator to 24 V DC with 4–20 mA output and revise'],
+  summary: {
+    changed: ['Float: SS 304 → SS 316 (changed by you)'],
+    kept: ['Scale in kg/h, kept as stated'],
+    filled: ['Process connection ANSI 150# (assumed)', 'Enclosure IP65 (default)'],
+  },
+  derive(a) {
+    const acc = a.client === 'accept';
+    return { product: 'Metal Tube Rotameter', size: 40, acc, code: `MTR-040-S6-${acc ? 'D24-MA' : 'LOC-00'}` };
+  },
+  rows: [
+    { check: 'product', k: 'client', label: 'Change from customer', value: 'Indicator 24 V DC, 4–20 mA', origin: 'email of 3 Dec', issue: 'client', quote: 'please change the indicator to 24 V DC' },
+    { check: 'product', k: 'product', label: 'Product', value: 'Metal Tube Rotameter', origin: 'confirmed', why: ['Ammonia solution 25%, 6 bar g: fits'] },
+    { check: 'product', k: 'size', label: 'Size', value: '40 NB', origin: 'confirmed' },
+    { check: 'process', k: 'fluid', label: 'Fluid', cust: 'Ammonia liquor', sized: 'Ammonia solution 25%' },
+    { check: 'process', k: 'flow', label: 'Flow min / max', cust: '400 – 2000 kg/h', sized: '0.44 – 2.2 m³/h as water', back: '400 – 2000 kg/h' },
+    { check: 'code', k: 'float', label: 'Float', value: 'SS 316', origin: 'changed by you', options: ['SS 304', 'SS 316'] },
+    { check: 'code', k: 'indicator', label: 'Indicator', value: d => d.acc ? '24 V DC, 4–20 mA transmitter' : 'Local only', origin: d => d.acc ? 'from the customer’s change' : 'confirmed', options: ['Local only', '24 V DC, 4–20 mA transmitter'] },
+    { check: 'code', k: 'enclosure', label: 'Enclosure', value: 'IP65', origin: 'default', options: ['IP65', 'IP67'] },
+  ],
+  issues: {
+    client: { kind: 'client', title: 'The customer changed this line after it was quoted',
+      detail: 'Email of 3 Dec: “please change the indicator to 24 V DC with 4–20 mA output and revise.”',
+      actions: [['accept', 'Accept: apply it and reopen the line'], ['decline', 'Decline']],
+      done: { accept: 'Applied; the line is open again for a revised quote', decline: 'Declined; a reply goes into the enquiry thread' },
+      note: { accept: 'Indicator set to 24 V DC, 4–20 mA transmitter from the customer’s change.' } },
+  },
+};
+const LINES = [L1, L2, L3, L4];
+
+/* -------------------- The full datasheet of each line -------------------- */
+const F = (l, k, o) => ({ l, k, o });
+const V = (l, v, o) => ({ l, v, o });
+const X = (l, closed) => ({ l, closed });
+L1.sheet = [
+  ['Service', [V('Tag', 'FT-101', 'stated'), F('Fluid', 'fluid'), V('Conductivity', '≥ 5 µS/cm', 'assumed'), V('Density', '1000 kg/m³', 'fluid library'), V('Viscosity', '1 cP', 'fluid library')]],
+  ['Process conditions', [F('Flow min / op / max', 'flow', 'customer’s figures'),
+    V('Flowtech flow range', c => (c.d.size === 25 ? '0.53 – 8.84 m³/h' : '2.12 – 35.3 m³/h'), c => (c.a.flow === 'std' ? 'used in place of the customer’s range' : 'product limits at this size')),
+    F('Operating pressure', 'pressure'), V('Design pressure', null), F('Operating temperature', 'temp'), V('Design temperature', null),
+    V('Line size', '50 NB', 'stated'), V('Velocity at operating flow', c => (c.d.size === 25 ? '3.40 m/s' : '0.85 m/s'), 'calculated')]],
+  ['Meter', [F('Product', 'product'), V('Item code', c => c.d.code, 'composed from the options'), F('Size', 'size'), V('Accuracy', '±0.5% of reading', 'product master'),
+    F('Liner', 'liner'), F('Electrode', 'electrode'), V('Earthing rings', 'SS 316', 'default'), F('Process connection', 'conn'), V('Body', 'Carbon steel, epoxy painted', 'default')]],
+  ['Electrical', [F('Power supply', 'power'), F('Output', 'output'), F('Display', 'display'), F('Enclosure', 'enclosure'), V('Cable entry', '½" NPT', 'default'),
+    X('HART protocol', 'closed: the output picked carries no HART')]],
+];
+L1.issues.flow.remark = { accept: 'Below 0.53 and above 8.84 m³/h the meter does not measure (customer range 0.3–9.2 m³/h).', std: 'Flow range per Flowtech standard 0.53–8.84 m³/h; the customer’s 0.3–9.2 m³/h is not covered in full.' };
+L1.issues.line.remark = { accept: 'Meter 25 NB for a 50 NB line; reducers 50 × 25 in the customer’s scope.' };
+L1.issues.power.remark = { keep: 'Power supply 230 V AC in place of the 24 V DC asked.' };
+
+L2.sheet = [
+  ['Service', [V('Tag', 'FT-102', 'stated'), F('Fluid', 'fluid', c => (c.a.fluid === undefined ? 'guessed from “CW”' : 'set by you')), V('Density', '1000 kg/m³', 'fluid library')]],
+  ['Process conditions', [F('Flow min / op / max', 'flow', c => (c.a.flowfig === 'use' ? 'max stated; min and op assumed' : 'max stated')),
+    V('Flowtech flow range', c => (c.d.emf ? (c.d.size === 40 ? '1.36 – 22.6 m³/h' : c.d.size === 25 ? '0.53 – 8.84 m³/h' : '2.12 – 35.3 m³/h') : '1.2 – 24 m³/h'), 'product limits at this size'),
+    F('Operating pressure', 'pressure', 'stated, read as gauge'), F('Operating temperature', 'temp', c => (c.a.temp === 'use' ? 'assumed' : 'blank')), V('Line size', '50 NB', 'stated')]],
+  ['Meter', [F('Product', 'product'), V('Item code', c => c.d.code, 'composed from the options'), F('Size', 'size'),
+    V('Accuracy', c => (c.d.emf ? '±0.5% of reading' : '±1% of reading'), 'product master'), F('Rotor', 'rotor'), F('Bearing', 'bearing'), F('Liner', 'liner'), F('Electrode', 'electrode')]],
+  ['Electrical', [F('Alarm contact', 'alarm'), V('Power supply', '230 V AC', 'default'), V('Output', '4–20 mA', 'default')]],
+];
+L2.issues.family.remark = { keep: 'Turbine flowmeter offered in place of the magnetic flow meter asked.' };
+L2.issues.size.remark = { 40: 'Meter 40 NB for a 50 NB line; reducers 50 × 40 in the customer’s scope.' };
+
+L3.sheet = [
+  ['Service', [V('Tag', 'RM-07', 'stated'), F('Fluid', 'fluid'), V('Density', '1000 kg/m³', 'fluid library')]],
+  ['Process conditions', [F('Flow min / max', 'flow', c => (c.a.conv === 'conv' ? 'customer’s figures, converted' : 'customer’s words')),
+    V('Flowtech flow range', c => (c.a.conv === 'conv' ? '0.03 – 0.30 m³/h' : null), 'rotameter rule: a tenth of the max, up to the max'), F('Operating pressure', 'pressure'), V('Operating temperature', null)]],
+  ['Meter', [F('Product', 'product'), V('Item code', c => c.d.code, 'composed from the options'), F('Size', 'size'), F('Tube', 'tube'), F('Float', 'float'),
+    F('End connection', 'conn'), V('Scale', 'mm, with % flow', 'default'), X('Magnetic follower', 'closed: glass tube rotameters have none')]],
+  ['Extras', [F('Accessories', 'acc'), F('Certificate', 'note'), F('IBR approval', 'unres')]],
+];
+L3.issues.nosize.remark = { keep: 'Quoted 25 NB rotameter with 1/2" end connections.' };
+L3.issues.conn.remark = { Custom: 'End connection as specified: 1/2" screwed BSP(F).' };
+L3.issues.unres.remark = { remark: 'IBR approval: not offered.' };
+L3.issues.note.remark = { print: 'Calibration certificate included.' };
+
+L4.sheet = [
+  ['Service', [V('Tag', 'RM-12', 'stated'), F('Fluid', 'fluid'), V('Density', '910 kg/m³', 'fluid library')]],
+  ['Process conditions', [F('Flow min / max', 'flow', 'customer’s figures'), V('Flowtech flow range', '200 – 2000 kg/h', 'rotameter rule: a tenth of the max, up to the max'),
+    V('Operating pressure', '6 bar g', 'stated'), V('Operating temperature', '35 °C', 'stated')]],
+  ['Meter', [F('Product', 'product'), V('Item code', c => c.d.code, 'composed from the options'), F('Size', 'size'), F('Float', 'float'), V('Tube', 'SS 316', 'default'),
+    V('Process connection', 'ANSI 150# flanged', 'assumed'), F('Indicator', 'indicator'), F('Enclosure', 'enclosure')]],
+];
+L4.issues.client.remark = { decline: 'Indicator local only; the 24 V DC transmitter asked on 3 Dec is not offered.' };
+
+const OCLASS = [['open', 'Needs a decision', 'var(--warn-fg)'], ['stated', 'From the customer', '#2e9a5c'], ['flowtech', 'Flowtech data', 'var(--info-fg)'],
+  ['assumed', 'Assumed or default', '#d9a441'], ['you', 'Changed by you', 'var(--choose-fg)'], ['blank', 'Blank', 'var(--s300)'], ['closed', 'Closed', 'var(--s200)']];
+function originClass(f) {
+  if (f.closed) return 'closed';
+  if (f.open) return 'open';
+  if (f.v === null || f.v === undefined || f.v === '—') return 'blank';
+  const o = f.o || '';
+  if (/changed by you|set by you|decided by you|pinned|picked/.test(o)) return 'you';
+  if (/assumed|default|guessed/.test(o)) return 'assumed';
+  if (/stated|customer|named|wrote|email/.test(o)) return 'stated';
+  return 'flowtech';
+}
+function sheetField(c, f) {
+  if (f.closed) return { l: f.l, closed: f.closed };
+  const call = x => (typeof x === 'function' ? x(c) : x);
+  if (!f.k) return { l: f.l, v: call(f.v), o: call(f.o) };
+  const r = rowsOf(c).find(x => x.k === f.k);
+  if (!r) return null;
+  const k = issueOn(c, r), open = !!k && c.a[k] === undefined;
+  let v = r.check === 'process' ? (c.e[r.k] ?? fx(r.back, c) ?? (open ? r.cust : rowSized(c, r))) : rowVal(c, r);
+  if (v === '—' || v === '') v = null;
+  let o = c.e[r.k] !== undefined ? 'changed by you' : f.o ? call(f.o) : r.check === 'process' ? 'stated' : rowOrigin(c, r);
+  if (k && c.a[k] === 'ask') o = 'to ask the customer';
+  if (!o && k && c.a[k] !== undefined) o = 'decided by you in review';
+  if (!o && open) o = 'not decided yet';
+  return { l: f.l, v, o, row: r, issue: k, open };
+}
+function remarksOf(c, fields) {
+  const out = [];
+  active(c).forEach(k => { const rm = c.line.issues[k].remark; if (rm && rm[c.a[k]]) out.push(rm[c.a[k]]); });
+  fields.filter(f => f && !f.closed && f.v && /^assumed/.test(f.o || '')).forEach(f => out.push(`${f.l} ${f.v} assumed.`));
+  return out;
+}
+function renderSheet(c) {
+  const secs = c.line.sheet.map(([t, fs]) => [t, fs.map(f => sheetField(c, f)).filter(Boolean)]);
+  const all = secs.flatMap(([, fs]) => fs);
+  const counts = Object.fromEntries(OCLASS.map(([k]) => [k, 0]));
+  all.forEach(f => counts[originClass(f)]++);
+  const bar = OCLASS.filter(([k]) => counts[k]).map(([k, , col]) => `<i style="width:${(counts[k] / all.length) * 100}%;background:${col}"></i>`).join('');
+  const key = OCLASS.filter(([k]) => counts[k]).map(([k, l, col]) => `<span><b style="background:${col}"></b>${counts[k]} ${l.toLowerCase()}</span>`).join('');
+  const row = f => {
+    const cl = originClass(f), col = OCLASS.find(x => x[0] === cl)[2];
+    if (f.closed) return `<tr class="closed"><td class="l"><span class="od" style="background:${col}"></span>${f.l}</td><td colspan="2">${f.closed}</td><td class="s"></td></tr>`;
+    const val = f.v ? `<b>${f.v}</b>` : '<span class="dim">—</span>';
+    const status = f.issue ? `${pill(c, f.issue)}${f.open ? ` <button class="link" data-act="goto" data-k="${f.row.k}">Go to it</button>` : ''}` : '';
+    return `<tr class="${f.open ? 'open' : ''}"><td class="l"><span class="od" style="background:${col}"></span>${f.l}</td>
+      <td>${val}${f.row ? changeControl(c, f.row) : ''}</td><td class="o">${f.v || f.open ? f.o || '' : 'blank'}</td><td class="s">${status}</td></tr>`;
+  };
+  const rem = remarksOf(c, all);
+  return `<div class="ds"><div class="ds-top"><div class="obar">${bar}</div><div class="okey">${key}</div><span class="grow"></span>
+      <button class="btn sm" data-act="print">Print / PDF</button></div>
+    ${secs.map(([t, fs]) => `<h4>${t}</h4><table class="dst">${fs.map(row).join('')}</table>`).join('')}
+    <h4>Remarks the quotation prints</h4>${rem.length ? `<ol class="remarks">${rem.map(x => `<li>${x}</li>`).join('')}</ol>` : '<div class="dim">None yet.</div>'}</div>`;
+}
+
+/* -------------------- State -------------------- */
+let S;
+function reset() {
+  S = { tab: S ? S.tab : 'A', line: 0, ans: {}, pend: {}, edits: {}, notes: {}, confirmed: { L4: true }, excluded: {},
+        excluding: false, editing: null, showAll: false, onlyFlag: true, bSel: {}, cOpen: null, search: '', modal: null, saved: false, view: 'review', focus: null };
+}
+reset();
+const bag = (o, id) => (o[id] ||= {});
+const fx = (x, c) => (typeof x === 'function' ? x(c.d, c.a) : x);
+function ctx(line = LINES[S.line]) {
+  const a = bag(S.ans, line.id), e = bag(S.edits, line.id);
+  return { line, a, e, d: line.derive(a, e) };
+}
+const rowsOf = c => c.line.rows.filter(r => !r.when || r.when(c.d, c.a));
+const issueOn = (c, r) => (r.issue && (!c.line.issues[r.issue].when || c.line.issues[r.issue].when(c.d, c.a)) ? r.issue : null);
+const active = c => rowsOf(c).map(r => issueOn(c, r)).filter(Boolean);
+const openOf = c => active(c).filter(k => c.a[k] === undefined);
+const askOf = c => active(c).filter(k => c.a[k] === 'ask');
+const checkOpen = (c, ch) => rowsOf(c).filter(r => r.check === ch && issueOn(c, r) && c.a[r.issue] === undefined).length;
+const rowVal = (c, r) => (c.e[r.k] !== undefined ? c.e[r.k] : fx(r.value, c));
+const rowOrigin = (c, r) => (c.e[r.k] !== undefined ? 'changed by you' : fx(r.origin, c));
+const rowSized = (c, r) => (c.e[r.k] !== undefined ? c.e[r.k] : fx(r.sized, c));
+
+/* -------------------- Shared pieces -------------------- */
+function pill(c, k) {
+  const v = c.a[k];
+  if (v === 'ask') return '<span class="pill t-ask">To ask</span>';
+  if (v !== undefined) return '<span class="pill t-ok">Settled</span>';
+  const [cl, t] = KIND[c.line.issues[k].kind];
+  return `<span class="pill ${cl}">${t}</span>`;
+}
+const okPill = '<span class="pill t-ok" aria-label="Fine">✓</span>';
+const originHtml = o => (o ? `<span class="orig ${o === 'changed by you' ? 'you' : /assumed|default/.test(o) ? 'assumed' : ''}">${o}</span>` : '');
+
+function units(c, r) {
+  const parts = [`<span class="u"><small>Customer</small>${r.cust}</span>`];
+  const sized = rowSized(c, r), back = fx(r.back, c);
+  if (sized) parts.push('<span class="arr">→</span>', `<span class="u"><small>${c.e[r.k] !== undefined ? 'Changed by you' : 'Sized at'}</small>${sized}</span>`);
+  if (back && c.e[r.k] === undefined) parts.push('<span class="arr">→</span>', `<span class="u"><small>On the quote</small>${back}</span>`);
+  return `<span class="units">${parts.join('')}</span>`;
+}
+function valueHtml(c, r) {
+  if (r.cust && r.check === 'process') return units(c, r);
+  const v = rowVal(c, r);
+  let h = v ? `<b>${v}</b>` : '<span class="dim">—</span>';
+  h += originHtml(rowOrigin(c, r));
+  if (r.cust && r.check !== 'process') h += `<span class="orig">customer wrote ${r.cust}</span>`;
+  return h;
+}
+function labelOf(i, v) {
+  for (const [id, l, nx] of i.actions) {
+    if (id === v && typeof l === 'string') return l;
+    if (nx && typeof nx === 'object') for (const [id2, l2] of nx.actions) if (id2 === v) return l2;
+  }
+  return v;
+}
+function doneText(c, k, v) {
+  const i = c.line.issues[k];
+  if (v === 'ask') return 'Added to the questions for the customer';
+  if (v === 'hand') { const r = c.line.rows.find(x => x.issue === k); return `Set by hand to ${c.e[r.k]}`; }
+  if (v.startsWith('code:')) return `Pinned to item code ${v.slice(5)}`;
+  return (i.done && i.done[v]) || `Set to ${labelOf(i, v)}`;
+}
+function btns(c, k, actions) {
+  return `<div class="actions">${actions.map(([id, l, nx]) => {
+    const lbl = typeof l === 'function' ? l(c.d, c.a) : l;
+    return `<button class="btn sm ${id === 'ask' ? 'askb' : ''}" data-act="${nx ? 'pend' : 'ans'}" data-k="${k}" data-v="${id}">${lbl}</button>`;
+  }).join('')}</div>`;
+}
+function codeResults() {
+  const q = S.search.trim().toLowerCase();
+  const list = CODES.filter(([code, name]) => !q || code.toLowerCase().includes(q) || name.toLowerCase().includes(q));
+  return list.length
+    ? list.map(([code, name, range]) => `<button data-act="pickcode" data-v="${code}"><span class="chip">${code}</span><span>${name}</span><span class="orig">${range}</span></button>`).join('')
+    : '<div class="muted" style="padding:8px 10px">No active item code matches.</div>';
+}
+function issueBody(c, k, withTitle = true) {
+  const i = c.line.issues[k], v = c.a[k], p = bag(S.pend, c.line.id)[k];
+  let h = `<div class="issue">${withTitle ? `<div class="it">${i.title}</div>` : ''}<div class="muted">${fx(i.detail, c)}</div>${i.extra ? i.extra(c) : ''}`;
+  if (v !== undefined) h += `<div class="done ${v === 'ask' ? 'askd' : ''}">${v === 'ask' ? '?' : '✓'} ${doneText(c, k, v)} <button class="btn ghost sm" data-act="undo" data-k="${k}">Undo</button></div>`;
+  else if (p) {
+    const nx = i.actions.find(x => x[0] === p)[2];
+    if (nx === 'search') h += `<div class="question"><input type="text" id="codeSearch" placeholder="Type an item code or name, e.g. FEM" value="${S.search}" style="width:100%"><div class="codes" id="codeResults">${codeResults()}</div><div class="actions"><button class="btn ghost sm" data-act="unpend" data-k="${k}">Cancel</button></div></div>`;
+    else h += `<div class="question">${nx.text}${btns(c, k, nx.actions)}<div class="actions"><button class="btn ghost sm" data-act="unpend" data-k="${k}">Back</button></div></div>`;
+  } else h += btns(c, k, i.actions);
+  return h + '</div>';
+}
+function changeControl(c, r) {
+  if (!r.options && !r.edit) return '';
+  if (S.editing !== `${c.line.id}:${r.k}`) return ` <button class="btn ghost sm chgbtn" data-act="edit" data-k="${r.k}">Change</button>`;
+  const cur = r.check === 'process' ? rowSized(c, r) : rowVal(c, r);
+  const control = r.options
+    ? `<select id="editVal">${r.options.map(o => `<option ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}</select>`
+    : `<input type="text" id="editVal" value="${cur && !/\?|words|which|—/.test(cur) ? cur : ''}" placeholder="Figures with their unit">`;
+  return `<div class="editrow">${control}<button class="btn sm pri" data-act="saveedit" data-k="${r.k}">Use this</button><button class="btn ghost sm" data-act="canceledit">Cancel</button></div>`;
+}
+function productExtra(c, r, withQuote = true) {
+  if (r.k !== 'product') return '';
+  let h = withQuote && r.quote ? `<div class="quote">“${r.quote}”</div>` : '';
+  if (r.why) h += `<div class="orig" style="margin-top:4px">${r.why.join('; ')}</div>`;
+  if (r.considered) h += `<details style="margin-top:4px"><summary class="link" style="display:inline;cursor:pointer">Ruled out (${r.considered.length})</summary><ul style="margin:4px 0 0;padding-left:16px" class="muted">${r.considered.map(([n, w]) => `<li><b>${n}</b>: ${w}</li>`).join('')}</ul></details>`;
+  return h;
+}
+function sizingBars(c) {
+  const z = c.line.sizing, A = z.axis;
+  const pct = v => `${(Math.min(v, A) / A) * 100}%`;
+  const w = (a, b) => `${((Math.min(b, A) - Math.min(a, A)) / A) * 100}%`;
+  const span = `<div class="span" style="left:${pct(z.cust[0])};width:${w(z.cust[0], z.cust[1])}"></div>`;
+  const at = z.sizes.findIndex(x => x[0] === c.d.size);
+  const rows = z.sizes.slice(Math.max(0, at - 1), at + 2).map(([s, lo, hi]) => {
+    const isPick = s === c.d.size;
+    const cov = Math.max(0, (Math.min(hi, z.cust[1]) - Math.max(lo, z.cust[0])) / (z.cust[1] - z.cust[0]));
+    let blind = '';
+    if (isPick) {
+      if (lo > z.cust[0]) blind += `<div class="blind" style="left:${pct(z.cust[0])};width:${w(z.cust[0], lo)}"></div>`;
+      if (hi < z.cust[1]) blind += `<div class="blind" style="left:${pct(hi)};width:${w(hi, z.cust[1])}"></div>`;
+    }
+    const best = s === z.best;
+    return `<div class="bar ${isPick ? 'pick' : ''}"><span class="sz">${s} NB</span><div class="track"><div class="seg" style="left:${pct(lo)};width:${w(lo, hi)}"></div>${blind}${span}</div><span class="cov ${best ? 'okc' : 'muted'}">${Math.round(cov * 100)}% covered${best ? ' · most' : ''}</span></div>`;
+  }).join('');
+  return `<div class="sizing"><div class="cap"><b>Which size measures their flow</b><span class="legend">
+      <span><i class="sw" style="border:2px solid var(--span)"></i>customer ${z.cust[0]}–${z.cust[1]} ${z.unit}</span>
+      <span><i class="sw" style="background:#2e9a5c"></i>meter’s range</span><span><i class="sw" style="background:var(--blind)"></i>blind</span></span></div>
+    ${rows}<div class="axis"><span></span><div class="ticks">${z.ticks.map(t => `<span>${t}</span>`).join('')}</div><span>${z.unit}</span></div>
+    <div class="override"><input type="checkbox" id="std" data-act="std" ${c.a.flow === 'std' ? 'checked' : ''}><label for="std">Use Flowtech’s standard range for ${c.d.size} NB on the datasheet. The customer’s ${z.cust[0]}–${z.cust[1]} stays on record as a deviation.</label></div></div>`;
+}
+
+function header(c, extra = '') {
+  return `<div class="head"><div class="grow"><h2>${c.d.product}, ${c.d.size} NB <span class="muted" style="font-weight:400">× ${c.line.qty}</span></h2>
+    <div class="meta"><span>Tag ${c.line.tag}</span><span>Item ${c.line.no} of ${LINES.length}</span></div></div>${extra}
+    <div class="seg2"><button class="${S.view === 'review' ? 'on' : ''}" data-act="view" data-v="review">Review</button><button class="${S.view === 'sheet' ? 'on' : ''}" data-act="view" data-v="sheet">Datasheet</button></div>
+    <button class="btn sm" data-act="modal" data-v="source">Source</button></div>`;
+}
+function banners(c) {
+  const id = c.line.id;
+  let h = '';
+  if (S.excluded[id]) h += `<div class="banner exc"><span class="grow">Excluded: ${S.excluded[id]}</span><button class="btn sm" data-act="unexclude">Bring it back</button></div>`;
+  else if (S.confirmed[id]) {
+    h += `<div class="banner ok"><span class="grow">✓ Confirmed${c.line.confirmedAtStart ? ' on 1 Dec and quoted in FQ-26-27-00398' : ''}</span>${openOf(c).length ? '' : '<button class="btn sm" data-act="reopen">Reopen</button>'}</div>`;
+    if (c.line.summary) {
+      const s = c.line.summary, list = xs => `<ul>${xs.map(x => `<li>${x}</li>`).join('')}</ul>`;
+      h += `<div class="summary"><div><h6>Changed</h6>${list(s.changed)}</div><div><h6>Kept as stated</h6>${list(s.kept)}</div><div><h6>Filled in</h6>${list(s.filled)}</div></div>`;
+    }
+  }
+  if (S.notes[id]) h += `<div class="banner note"><span class="grow">${S.notes[id]}</span><button class="btn ghost sm" data-act="dismissnote">Dismiss</button></div>`;
+  return h;
+}
+function tray(c) {
+  const q = askOf(c);
+  if (!q.length) return '';
+  return `<div class="tray"><h4>Questions for the customer (${q.length})</h4><ol>${q.map(k => `<li>${c.line.issues[k].question}</li>`).join('')}</ol></div>`;
+}
+function footer(c) {
+  const id = c.line.id, o = openOf(c).length, q = askOf(c).length;
+  if (S.excluding) return `<div class="foot"><input type="text" id="excludeReason" placeholder="Why leave this line off? e.g. the customer dropped it" style="flex:1"><button class="btn" data-act="keepline">Keep line</button><button class="btn pri" data-act="exclude">Exclude line</button></div>`;
+  if (S.excluded[id]) return `<div class="foot"><span class="grow">This line is left off the quotation.</span><button class="btn" data-act="next">Next line</button></div>`;
+  if (S.confirmed[id] && !o) return `<div class="foot"><span class="grow">Confirmed. The quotation uses it as shown.</span><button class="btn" data-act="next">Next line</button></div>`;
+  const msg = o ? `${o} point${o > 1 ? 's still need' : ' still needs'} a decision` : q ? `${q} question${q > 1 ? 's' : ''} for the customer before this line can be confirmed` : 'Everything settled';
+  return `<div class="foot"><span class="grow">${S.saved ? '<span class="okc">Saved.</span> ' : ''}${msg}</span>
+    <button class="btn ghost" data-act="excluding">Exclude…</button>
+    ${q ? `<button class="btn" data-act="modal" data-v="query">Raise query (${q})</button>` : ''}
+    <button class="btn" data-act="save">Save</button>
+    <button class="btn pri" data-act="confirm" ${o || q ? 'disabled' : ''}>Confirm line</button></div>`;
+}
+function wrapSheet(c, inner, extraHead = '') {
+  const body = S.view === 'sheet' ? renderSheet(c) : inner;
+  return `<div class="sheet">${header(c, extraHead)}${banners(c)}<div class="${S.excluded[c.line.id] ? 'dimmed' : ''}">${body}</div>${tray(c)}${footer(c)}</div>`;
+}
+
+/* -------------------- A · Three checks -------------------- */
+function renderA(c) {
+  const chip = (n, label, ch) => {
+    const left = checkOpen(c, ch);
+    return `<span class="stepchip"><span class="n">${n}</span>${label} ${left ? `<span class="pill t-differs">${left} open</span>` : '<span class="okc">✓</span>'}</span>`;
+  };
+  const row = r => {
+    const k = issueOn(c, r), flag = k && c.a[k] === undefined;
+    return `<tr id="row-${r.k}" class="${flag ? 'flag' : ''}"><td class="lbl">${r.label}</td>
+      <td>${valueHtml(c, r)}${changeControl(c, r)}${r.check === 'process' && r.note ? `<div class="orig">${r.note}</div>` : ''}${productExtra(c, r)}${k ? issueBody(c, k) : ''}</td>
+      <td class="st">${k ? pill(c, k) : okPill}</td></tr>`;
+  };
+  const secs = CHECKS.map(([ch, , title], idx) => {
+    let rows = rowsOf(c).filter(r => r.check === ch);
+    const fine = rows.filter(r => !issueOn(c, r));
+    let toggle = '';
+    if (ch === 'code' && fine.length) {
+      const all = rows.length;
+      if (!S.showAll) rows = rows.filter(r => issueOn(c, r));
+      toggle = `<span class="grow"></span><button class="btn ghost sm" data-act="showall">${S.showAll ? 'Show only what needs a decision' : `Show all ${all} rows (${fine.length} fine)`}</button>`;
+    }
+    return `<div class="sec"><h3><span class="num">${idx + 1}</span>${title}${toggle}</h3><table class="rowt">${rows.map(row).join('')}</table></div>`;
+  }).join('');
+  return wrapSheet(c, `<div class="checks">${CHECKS.map(([ch, n, t]) => chip(n, t, ch)).join('')}<span class="grow"></span><span class="muted" style="font-size:13px">Item code</span> <span class="chip">${c.d.code}</span></div>${secs}`);
+}
+
+/* -------------------- B · To-do list -------------------- */
+function renderB(c) {
+  const id = c.line.id, rows = rowsOf(c);
+  const issueRows = rows.filter(r => issueOn(c, r));
+  let sel = S.bSel[id];
+  if (!sel || !rows.find(r => r.k === sel)) sel = (issueRows.find(r => c.a[r.issue] === undefined) || issueRows[0] || rows[0]).k;
+  S.bSel[id] = sel;
+  const item = r => {
+    const k = r.issue, v = c.a[k];
+    const sub = v === undefined ? c.line.issues[k].title : v === 'ask' ? 'to ask the customer' : 'settled';
+    return `<button class="ri ${sel === r.k ? 'on' : ''} ${v !== undefined && v !== 'ask' ? 'res' : ''}" data-act="bsel" data-k="${r.k}">
+      <span class="dot" style="background:${v !== undefined && v !== 'ask' ? 'var(--ok-fg)' : KIND[c.line.issues[k].kind][2]}"></span><span>${r.label}<span class="sub">${sub}</span></span></button>`;
+  };
+  const rail = CHECKS.map(([ch, n, t]) => {
+    const rs = rows.filter(r => r.check === ch);
+    const fine = rs.filter(r => !issueOn(c, r));
+    return `<h5><span>${n} ${t}</span><span>${checkOpen(c, ch)} open</span></h5>${rs.filter(r => issueOn(c, r)).map(item).join('')}
+      ${fine.map(r => `<button class="ri fine ${sel === r.k ? 'on' : ''}" data-act="bsel" data-k="${r.k}">✓ ${r.label}: ${r.cust && r.check === 'process' ? rowSized(c, r) : rowVal(c, r)}</button>`).join('')}`;
+  }).join('');
+  const r = rows.find(x => x.k === sel), k = issueOn(c, r);
+  const nextOpen = openOf(c).filter(x => x !== k)[0];
+  const nextRow = nextOpen && rows.find(x => x.issue === nextOpen);
+  const where = CHECKS.find(x => x[0] === r.check);
+  const pane = `<div class="pane">
+    <div style="display:flex;gap:8px;align-items:center">${k ? pill(c, k) : okPill}<span class="muted">${where[1]} ${where[2]}</span></div>
+    <h3>${k ? c.line.issues[k].title : r.label}</h3>
+    <dl class="kv">
+      <dt>Customer wrote</dt><dd>${r.quote ? `<div class="quote" style="margin:0">“${r.quote}”</div>` : r.cust ? r.cust : '<span class="dim">Nothing about this</span>'}</dd>
+      <dt>${r.check === 'process' ? 'Units' : 'On the line'}</dt><dd>${valueHtml(c, r)}${changeControl(c, r)}</dd>
+      ${r.check === 'process' && r.note ? `<dt>Limit</dt><dd>${r.note}</dd>` : ''}
+    </dl>${productExtra(c, r, false)}
+    ${k ? issueBody(c, k, false) : ''}
+    <div class="muted" style="margin-top:14px;font-size:12px">${nextRow ? `Next: <button class="link" data-act="bsel" data-k="${nextRow.k}">${nextRow.label}</button>` : openOf(c).length ? '' : 'Nothing left to decide on this line.'}</div></div>`;
+  return wrapSheet(c, `<div class="split"><div class="rail">${rail}</div>${pane}</div>`, `<span class="chip" style="align-self:center">${c.d.code}</span>`);
+}
+
+/* -------------------- C · Customer vs quote -------------------- */
+function renderC(c) {
+  const out = [];
+  let shown = 0, total = 0;
+  CHECKS.forEach(([ch, n, t]) => {
+    const rs = rowsOf(c).filter(r => r.check === ch);
+    const needs = r => !!issueOn(c, r);
+    const hidden = S.onlyFlag ? rs.filter(r => !needs(r)) : [];
+    out.push(`<tr class="grp"><td colspan="6">${n} ${t}${hidden.length ? ` <span class="okc" style="font-weight:400;margin-left:6px">${hidden.length} match</span>` : ''}</td></tr>`);
+    rs.forEach(r => {
+      total++;
+      if (hidden.includes(r)) return;
+      shown++;
+      const k = issueOn(c, r), flag = k && c.a[k] === undefined;
+      const quoted = r.check === 'process' ? (c.e[r.k] ?? fx(r.back, c) ?? rowSized(c, r)) : rowVal(c, r);
+      const canAsk = flag && c.line.issues[k].actions.some(x => x[0] === 'ask');
+      const open = S.cOpen === `${c.line.id}:${r.k}`;
+      out.push(`<tr id="row-${r.k}" class="${flag ? 'flag' : ''}" style="${flag ? `--kc:${KIND[c.line.issues[k].kind][2]}` : ''}">
+        <td><button class="rowbtn" data-act="copen" data-k="${r.k}"><b>${r.label}</b> ${open ? '▾' : '▸'}</button></td>
+        <td>${r.cust || (r.quote ? `“${r.quote}”` : '<span class="dim">not stated</span>')}</td>
+        <td>${r.check === 'process' ? rowSized(c, r) || '—' : '<span class="dim">—</span>'}</td>
+        <td>${quoted ? `<b>${quoted}</b>` : '<span class="dim">—</span>'}${originHtml(rowOrigin(c, r))}</td>
+        <td>${k ? pill(c, k) : okPill}</td>
+        <td>${canAsk ? `<button class="btn sm askb" data-act="ans" data-k="${k}" data-v="ask">Ask</button>` : ''}</td></tr>`);
+      if (open) out.push(`<tr class="exp"><td colspan="6">${productExtra(c, r)}${changeControl(c, r)}${k ? issueBody(c, k) : ''}</td></tr>`);
+    });
+  });
+  return wrapSheet(c, `<div class="ctools"><label><input type="checkbox" data-act="onlyflag" ${S.onlyFlag ? 'checked' : ''}> Only rows needing a decision</label>
+      <span class="muted">${openOf(c).length} open of ${total} rows</span><span class="grow"></span><span class="muted" style="font-size:13px">Item code</span> <span class="chip">${c.d.code}</span></div>
+    <table class="ct"><thead><tr><th style="width:20%">Parameter</th><th>Customer asked</th><th>Sized at</th><th>We quote</th><th style="width:110px">Status</th><th style="width:56px"></th></tr></thead><tbody>${out.join('')}</tbody></table>
+    ${S.onlyFlag && total > shown ? `<div class="hidden-count">${total - shown} rows hidden: nothing to decide on them. <button class="link" data-act="onlyflag">Show them</button></div>` : ''}`);
+}
+
+/* -------------------- Modals, line tabs, render -------------------- */
+const esc = s => s.replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]);
+function renderModal() {
+  const m = document.getElementById('modal');
+  if (!S.modal) { m.innerHTML = ''; return; }
+  const c = ctx();
+  const shell = (title, body) => `<div class="modal-bg" data-act="close"><div class="modal" data-stop="1"><header><b>${title}</b><button class="btn sm" data-act="close">Close</button></header><div class="body">${body}</div></div></div>`;
+  if (S.modal === 'source') {
+    m.innerHTML = shell(`Source · line ${c.line.no} marked`, MAIL.map(({ hd, body }) => {
+      let b = esc(body);
+      c.line.passages.forEach(p => { b = b.split(esc(p)).join(`<mark>${esc(p)}</mark>`); });
+      return `<div class="mail"><div class="hd">${hd}</div>${b}</div>`;
+    }).join(''));
+  } else {
+    const q = askOf(c).map(k => c.line.issues[k].question);
+    m.innerHTML = shell(`Raise query · line ${c.line.no}`, `<div class="muted" style="margin-bottom:8px">To purchase@clearwater-chem.example · from your mailbox · the office’s people in CC</div>
+      <div class="mail">Dear Sir,
+
+Thank you for your enquiry. Before we quote item ${c.line.no} (Tag ${c.line.tag}), please confirm:
+
+${q.map((x, n) => `${n + 1}. ${x}`).join('\n')}
+
+Regards</div><div class="actions"><button class="btn pri" disabled>Send (prototype: nothing is sent)</button></div>`);
+  }
+}
+function lineTabs() {
+  return LINES.map((l, n) => {
+    const c = ctx(l), o = openOf(c).length, q = askOf(c).length;
+    const st = S.excluded[l.id] ? 'excluded' : S.confirmed[l.id] && !o ? 'Confirmed' : o ? `${o} open${q ? `, ${q} to ask` : ''}` : q ? `${q} to ask` : 'ready to confirm';
+    const changed = S.confirmed[l.id] && o;
+    const tone = S.excluded[l.id] ? 't-mute' : changed ? 't-client' : S.confirmed[l.id] && !o ? 't-ok' : o ? 't-differs' : q ? 't-ask' : 't-ok';
+    return `<button class="lt ${S.line === n ? 'on' : ''}" data-act="line" data-v="${n}"><b>${l.no}. ${c.d.product}</b><span class="lt-sub"><span>${l.tag}</span><span class="pill ${tone}">${changed ? 'Customer changed it' : st}</span></span></button>`;
+  }).join('');
+}
+function render() {
+  document.getElementById('tabs').innerHTML = Object.entries(OPTIONS).map(([k, o]) =>
+    `<button class="opt ${S.tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-pressed="${S.tab === k}">${SCHEM[k]}<span><b><span class="letter">${k}</span>${o.name.slice(4)}</b><small>${o.blurb}</small></span></button>`).join('');
+  document.getElementById('lines').innerHTML = lineTabs();
+  document.getElementById('app').innerHTML = { A: renderA, B: renderB, C: renderC }[S.tab](ctx());
+  renderModal();
+  if (S.focus) { const el = document.getElementById(`row-${S.focus}`); if (el) el.scrollIntoView({ block: 'center' }); S.focus = null; }
+}
+
+function nextLine() {
+  const n = LINES.findIndex((l, i) => i !== S.line && !S.excluded[l.id] && !(S.confirmed[l.id] && !openOf(ctx(l)).length));
+  if (n >= 0) S.line = n;
+}
+document.addEventListener('input', e => {
+  if (e.target.id === 'codeSearch') { S.search = e.target.value; document.getElementById('codeResults').innerHTML = codeResults(); }
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  if (t.classList.contains('modal-bg') && e.target.closest('[data-stop]')) return;
+  const { act, k, v } = t.dataset;
+  const c = ctx(), id = c.line.id;
+  S.saved = false;
+  switch (act) {
+    case 'tab': S.tab = v; break;
+    case 'view': S.view = v; break;
+    case 'print': window.print(); return;
+    case 'goto': S.view = 'review'; S.focus = k; S.bSel[id] = k; S.cOpen = `${id}:${k}`; S.showAll = S.showAll || c.line.rows.find(r => r.k === k).check === 'code'; break;
+    case 'line': S.line = +v; S.excluding = false; S.editing = null; break;
+    case 'ans': {
+      c.a[k] = v; delete bag(S.pend, id)[k];
+      const nt = c.line.issues[k].note;
+      if (nt && nt[v]) S.notes[id] = nt[v];
+      if (k === 'client' && v === 'accept') delete S.confirmed[id];
+      if (S.tab === 'B') { const nc = ctx(), nx = openOf(nc)[0]; if (nx) S.bSel[id] = nc.line.rows.find(r => r.issue === nx).k; }
+      break;
+    }
+    case 'pend': bag(S.pend, id)[k] = v; S.search = ''; break;
+    case 'unpend': delete bag(S.pend, id)[k]; break;
+    case 'pickcode': c.a.family = `code:${v}`; delete bag(S.pend, id).family; delete c.a.size;
+      S.notes[id] = `Pinned to item code ${v}: ${CODES.find(x => x[0] === v)[1]}.`; break;
+    case 'undo': delete c.a[k]; if (k === 'client') S.confirmed[id] = true; break;
+    case 'std': if (t.checked) c.a.flow = 'std'; else if (c.a.flow === 'std') delete c.a.flow; break;
+    case 'edit': S.editing = `${id}:${k}`; break;
+    case 'canceledit': S.editing = null; break;
+    case 'saveedit': {
+      const val = document.getElementById('editVal').value.trim();
+      if (!val) return;
+      const r = c.line.rows.find(x => x.k === k);
+      c.e[k] = val; S.editing = null;
+      if (r.issue && c.a[r.issue] === undefined) c.a[r.issue] = 'hand';
+      S.notes[id] = `${r.label} set to ${val} by you.`;
+      break;
+    }
+    case 'showall': S.showAll = !S.showAll; break;
+    case 'onlyflag': S.onlyFlag = !S.onlyFlag; break;
+    case 'bsel': S.bSel[id] = k; break;
+    case 'copen': S.cOpen = S.cOpen === `${id}:${k}` ? null : `${id}:${k}`; break;
+    case 'dismissnote': delete S.notes[id]; break;
+    case 'excluding': S.excluding = true; break;
+    case 'keepline': S.excluding = false; break;
+    case 'exclude': { const why = document.getElementById('excludeReason').value.trim(); if (!why) return; S.excluded[id] = why; S.excluding = false; break; }
+    case 'unexclude': delete S.excluded[id]; break;
+    case 'save': S.saved = true; break;
+    case 'confirm': S.confirmed[id] = true; delete S.notes[id]; nextLine(); break;
+    case 'reopen': delete S.confirmed[id]; break;
+    case 'next': nextLine(); break;
+    case 'modal': S.modal = v; break;
+    case 'close': S.modal = null; break;
+    case 'reset': reset(); break;
+    default: return;
+  }
+  render();
+});
+render();
+</script>
+</body>
+</html>
